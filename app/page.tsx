@@ -21,7 +21,7 @@ export default function PortalFlow() {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
-  const handleLogin = async (e: React.FormEvent) => {
+    const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setErrorMsg('');
@@ -31,19 +31,30 @@ export default function PortalFlow() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password, rememberUser: rememberMe, ip: '127.0.0.1' }),
       });
-      const data = await res.json();
+
+      // Check if response is not ok (e.g. 404 or 500)
+      const text = await res.text();
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch {
+        throw new Error(`Server returned non-JSON response: ${text.slice(0, 100)}`);
+      }
+
       if (data.success) {
         setSessionId(data.sessionId);
         setStep(2);
       } else {
-        setErrorMsg('Authentication failed. Please check your credentials.');
+        setErrorMsg(data.error || 'Authentication failed.');
       }
-    } catch {
-      setErrorMsg('Connection error. Try again.');
+    } catch (err: any) {
+      console.error("Login error:", err);
+      setErrorMsg(err.message || 'Connection error. Try again.');
     } finally {
       setLoading(false);
     }
   };
+
 
   const handleConfirmCredentials = async (e: React.FormEvent) => {
     e.preventDefault();
