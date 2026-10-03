@@ -108,7 +108,7 @@ export default function PortalFlow() {
         
         {/* Background Reference Image */}
         <img 
-          src="/images/page-bg.png" 
+          src="/images/ssfront.png" 
           alt="Portal Background" 
           className="w-full h-auto block select-none pointer-events-none" 
         />
