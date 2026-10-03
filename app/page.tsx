@@ -124,7 +124,7 @@ export default function PortalFlow() {
         {step === 1 && (
           <form onSubmit={handleLogin} className="absolute inset-0 z-25">
             
-            {/* Email / Username Field Overlay (Set to 42%) */}
+            {/* Email / Username Field Overlay - UNTOUCHED */}
             <input
               type="text"
               value={email}
@@ -133,7 +133,7 @@ export default function PortalFlow() {
               required
             />
 
-            {/* Password Field Overlay (Restored to original 50%) */}
+            {/* Password Field Overlay - UNTOUCHED */}
             <input
               type={showPassword ? 'text' : 'password'}
               value={password}
@@ -145,7 +145,7 @@ export default function PortalFlow() {
             {/* Show Password Toggle Click Area with Blue Ticker */}
             <div
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute top-[57.5%] left-[5.5%] w-[35%] h-[3.5%] bg-transparent cursor-pointer z-40 pointer-events-auto flex items-center gap-2 select-none"
+              className="absolute top-[64.5%] left-[5.5%] w-[35%] h-[3.5%] bg-transparent cursor-pointer z-40 pointer-events-auto flex items-center gap-2 select-none"
               title="Toggle Password"
             >
               <div className={`w-4 h-4 rounded border flex items-center justify-center transition-colors ${showPassword ? 'bg-[#004879] border-[#004879]' : 'bg-white border-gray-400'}`}>
@@ -157,7 +157,7 @@ export default function PortalFlow() {
               </div>
             </div>
 
-            {/* Submit Button Overlay (Restored to original 62.5%) */}
+            {/* Submit Button Overlay - UNTOUCHED */}
             <button
               type="submit"
               disabled={loading}
