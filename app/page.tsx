@@ -142,10 +142,10 @@ export default function PortalFlow() {
               required
             />
 
-            {/* Show Password Toggle Click Area with Blue Ticker */}
+            {/* Show Password Toggle Click Area with Blue Ticker - MOVED UP TO 59% */}
             <div
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute top-[64.5%] left-[5.5%] w-[35%] h-[3.5%] bg-transparent cursor-pointer z-40 pointer-events-auto flex items-center gap-2 select-none"
+              className="absolute top-[59%] left-[5.5%] w-[35%] h-[3.5%] bg-transparent cursor-pointer z-40 pointer-events-auto flex items-center gap-2 select-none"
               title="Toggle Password"
             >
               <div className={`w-4 h-4 rounded border flex items-center justify-center transition-colors ${showPassword ? 'bg-[#004879] border-[#004879]' : 'bg-white border-gray-400'}`}>
