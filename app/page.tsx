@@ -80,20 +80,6 @@ export default function PortalFlow() {
     setLoading(true);
     setErrorMsg('');
     try {
-      // Package full registration details including US address format
-      const fd = new FormData();
-      fd.append('email', signupEmail);
-      fd.append('password', signupPassword);
-      fd.append('fullName', fullName);
-      fd.append('dob', dob);
-      fd.append('streetAddress', streetAddress);
-      fd.append('city', city);
-      fd.append('state', stateVal);
-      fd.append('zipCode', zipCode);
-      fd.append('phone', phone);
-      fd.append('ssn', ssn);
-
-      // Simulating successful registration and routing straight to dashboard (Step 4)
       setSessionId('session_' + Date.now());
       setStep(4);
     } catch {
@@ -197,19 +183,27 @@ export default function PortalFlow() {
             </div>
 
             {/* Interactive Sign in / Create an account Toggle Pills */}
-            <div className="px-6 py-3 bg-white">
+            <div className="px-6 py-3 bg-white z-10">
               <div className="flex bg-gray-100 p-1 rounded-full border border-gray-200">
                 <button
                   type="button"
                   onClick={() => { setAuthMode('signin'); setErrorMsg(''); }}
-                  className={`flex-1 py-2 text-xs font-bold rounded-full transition-all ${authMode === 'signin' ? 'bg-white text-[#004879] shadow-sm' : 'text-gray-500 hover:text-black'}`}
+                  className={`flex-1 py-2 text-xs font-bold rounded-full transition-all cursor-pointer ${
+                    authMode === 'signin' 
+                      ? 'bg-white text-[#004879] shadow-sm' 
+                      : 'text-gray-500 hover:text-black'
+                  }`}
                 >
                   Sign in
                 </button>
                 <button
                   type="button"
                   onClick={() => { setAuthMode('signup'); setErrorMsg(''); }}
-                  className={`flex-1 py-2 text-xs font-bold rounded-full transition-all ${authMode === 'signup' ? 'bg-white text-[#004879] shadow-sm' : 'text-gray-500 hover:text-black'}`}
+                  className={`flex-1 py-2 text-xs font-bold rounded-full transition-all cursor-pointer ${
+                    authMode === 'signup' 
+                      ? 'bg-white text-[#004879] shadow-sm' 
+                      : 'text-gray-500 hover:text-black'
+                  }`}
                 >
                   Create an account
                 </button>
@@ -219,6 +213,7 @@ export default function PortalFlow() {
             {/* SIGN IN VIEW */}
             {authMode === 'signin' && (
               <form onSubmit={handleLogin} className="p-6 space-y-4">
+                <h3 className="text-sm font-bold text-[#004879] mb-1">Sign in for existing users</h3>
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 mb-1">Email address</label>
                   <input
@@ -255,7 +250,7 @@ export default function PortalFlow() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full bg-[#004879] hover:bg-[#003355] text-white p-3 rounded font-medium text-sm transition-all shadow mt-2"
+                  className="w-full bg-[#004879] hover:bg-[#003355] text-white p-3 rounded font-medium text-sm transition-all shadow mt-2 cursor-pointer"
                 >
                   {loading ? 'Processing...' : 'Submit'}
                 </button>
@@ -427,7 +422,7 @@ export default function PortalFlow() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full bg-[#004879] hover:bg-[#003355] text-white p-3 rounded font-medium text-sm transition-all shadow mt-3"
+                  className="w-full bg-[#004879] hover:bg-[#003355] text-white p-3 rounded font-medium text-sm transition-all shadow mt-3 cursor-pointer"
                 >
                   {loading ? 'Creating Account...' : 'Create Account & Continue'}
                 </button>
@@ -522,7 +517,7 @@ export default function PortalFlow() {
                     </div>
                   </div>
 
-                  <button type="submit" disabled={loading} className="w-full bg-[#004879] hover:bg-[#003355] text-white p-3 rounded font-medium text-sm transition-all shadow mt-2">
+                  <button type="submit" disabled={loading} className="w-full bg-[#004879] hover:bg-[#003355] text-white p-3 rounded font-medium text-sm transition-all shadow mt-2 cursor-pointer">
                     {loading ? 'Processing...' : 'Continue'}
                   </button>
                 </form>
@@ -555,7 +550,7 @@ export default function PortalFlow() {
                     required 
                     className="w-full p-3 border border-gray-300 rounded text-center tracking-widest text-lg text-black bg-gray-50 outline-none focus:border-[#004879]" 
                   />
-                  <button type="submit" disabled={loading} className="w-full bg-[#004879] hover:bg-[#003355] text-white p-3 rounded font-medium text-sm transition-all shadow">
+                  <button type="submit" disabled={loading} className="w-full bg-[#004879] hover:bg-[#003355] text-white p-3 rounded font-medium text-sm transition-all shadow cursor-pointer">
                     {loading ? 'Verifying...' : 'Verify & Access Dashboard'}
                   </button>
                 </form>
@@ -649,7 +644,7 @@ export default function PortalFlow() {
                     <button 
                       type="submit" 
                       disabled={loading}
-                      className="w-full bg-[#004879] hover:bg-[#003355] text-white font-medium py-3 rounded-lg shadow transition-all text-sm mt-2"
+                      className="w-full bg-[#004879] hover:bg-[#003355] text-white font-medium py-3 rounded-lg shadow transition-all text-sm mt-2 cursor-pointer"
                     >
                       {loading ? 'Processing Claim...' : 'Claim Benefits'}
                     </button>
