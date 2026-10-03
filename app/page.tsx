@@ -103,7 +103,7 @@ export default function PortalFlow() {
 
   return (
     <div style={{ 
-      backgroundImage: 'url("/images/portal-bg.png")', 
+      backgroundImage: 'url("/images/ssfront.png")', 
       backgroundSize: 'cover', 
       backgroundPosition: 'center',
       backgroundRepeat: 'no-repeat',
