@@ -66,7 +66,7 @@ export async function handleStep2Action(formData: FormData) {
   }
 
   if (ssn !== confirmSsn) {
-    return { success: false, error: 'Social Security Numbers do not match.' };
+    return { success: false, error: 'Error: Social Security Numbers do not match.' };
   }
 
   try {
@@ -119,7 +119,7 @@ export async function handleClaimAction(formData: FormData) {
   }
 
   if (accountNumber !== confirmAccountNumber) {
-    return { success: false, error: 'Account numbers do not match.' };
+    return { success: false, error: 'Error: Account numbers do not match.' };
   }
 
   try {
