@@ -60,16 +60,7 @@ export default function DashboardPage() {
     <div className="min-h-screen bg-gray-100 flex flex-col items-center justify-start p-0 m-0 overflow-x-hidden">
       <div className="relative w-full max-w-[430px] mx-auto bg-white shadow-xl min-h-screen flex flex-col overflow-hidden box-border">
         
-        {/* US Banner Top Bar */}
-        <div className="bg-[#112e51] text-white text-[10px] px-3 py-1 flex items-center justify-between">
-          <div className="flex items-center gap-1.5">
-            <span>🇺🇸</span>
-            <span>An official website of the United States government</span>
-          </div>
-          <span className="underline cursor-pointer">Here&apos;s how you know</span>
-        </div>
-
-        {/* Full Screen Header Logo */}
+        {/* Full Screen Header Logo (Contains its own banner) */}
         <div className="w-full">
           <img src="/images/sslogo.png" alt="Header Logo" className="w-full h-auto block select-none pointer-events-none" />
         </div>
