@@ -131,15 +131,14 @@ export default function PortalFlow() {
           </div>
         )}
 
-                {/* STEP 1: Transparent Image Overlay Form */}
+                        {/* STEP 1: Transparent Image Overlay Form */}
         {step === 1 && (
           <form 
             onSubmit={(e) => {
               e.preventDefault();
-              console.log("Form submit triggered!");
               handleLogin(e);
             }} 
-            className="absolute inset-0 z-25 pointer-events-none"
+            className="absolute inset-0 z-25"
           >
             
             {/* Email / Username Field Overlay */}
@@ -148,7 +147,7 @@ export default function PortalFlow() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Email or Username"
-              className="absolute top-[42%] left-[5.5%] w-[89%] h-[6%] bg-white/90 border border-gray-300 rounded outline-none text-black text-base px-2 z-40 pointer-events-auto"
+              className="absolute top-[42%] left-[5.5%] w-[89%] h-[6%] bg-transparent border-none outline-none text-black text-base px-2 caret-black z-40 pointer-events-auto"
               required
             />
 
@@ -158,7 +157,7 @@ export default function PortalFlow() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Password"
-              className="absolute top-[50%] left-[5.5%] w-[89%] h-[6%] bg-white/90 border border-gray-300 rounded outline-none text-black text-base px-2 z-40 pointer-events-auto"
+              className="absolute top-[50%] left-[5.5%] w-[89%] h-[6%] bg-transparent border-none outline-none text-black text-base px-2 caret-black z-40 pointer-events-auto"
               required
             />
 
@@ -177,13 +176,13 @@ export default function PortalFlow() {
               </div>
             </div>
 
-            {/* Submit Button Overlay - Styled visibly for testing */}
+            {/* Submit Button Overlay - Fully transparent matching the background button */}
             <button
               type="submit"
               disabled={loading}
-              className="absolute top-[62.5%] left-[5.5%] w-[89%]/6.5% w-[89%] h-[6.5%] bg-[#004879] text-white rounded cursor-pointer z-40 pointer-events-auto flex items-center justify-center font-bold text-sm shadow-lg"
+              className="absolute top-[58.5%] left-[5.5%] w-[89%] h-[6.5%] bg-transparent cursor-pointer z-40 pointer-events-auto flex items-center justify-center"
             >
-              {loading ? 'Processing...' : 'Sign In (Test)'}
+              {loading ? '...' : ''}
             </button>
           </form>
         )}
