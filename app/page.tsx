@@ -129,7 +129,7 @@ export default function PortalFlow() {
               type="text"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="absolute top-[26.5%] left-[23.5%] w-[61.5%] h-[3.5%] bg-transparent border-none outline-none text-black text-base px-1 caret-black"
+              className="absolute top-[43.5%] left-[23.5%] w-[61.5%] h-[3.5%] bg-transparent border-none outline-none text-black text-base px-1 caret-black"
               required
             />
 
@@ -146,7 +146,7 @@ export default function PortalFlow() {
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute top-[34.1%] right-[14.8%] w-[10%] h-[3.5%] bg-transparent cursor-pointer z-30"
+              className="absolute top-[51.1%] right-[14.8%] w-[10%] h-[3.5%] bg-transparent cursor-pointer z-30"
               title="Toggle Password"
             />
 
@@ -172,7 +172,7 @@ export default function PortalFlow() {
             <button
               type="submit"
               disabled={loading}
-              className="absolute top-[44.5%] left-[14.8%] w-[70.6%] h-[5.2%] bg-transparent cursor-pointer z-30"
+              className="absolute top-[61.5%] left-[14.8%] w-[70.6%] h-[5.2%] bg-transparent cursor-pointer z-30"
             >
               {loading ? '...' : ''}
             </button>
