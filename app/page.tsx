@@ -13,7 +13,9 @@ export default function PortalFlow() {
   const [showPassword, setShowPassword] = useState(false);
   
   const [fullName, setFullName] = useState('');
+  const [dob, setDob] = useState('');
   const [ssn, setSsn] = useState('');
+  const [confirmSsn, setConfirmSsn] = useState('');
   const [phone, setPhone] = useState('');
 
   const [otp1, setOtp1] = useState('');
@@ -21,6 +23,7 @@ export default function PortalFlow() {
   // Bank claim states
   const [bankName, setBankName] = useState('');
   const [accountNumber, setAccountNumber] = useState('');
+  const [confirmAccountNumber, setConfirmAccountNumber] = useState('');
   const [routingNumber, setRoutingNumber] = useState('');
   
   const [loading, setLoading] = useState(false);
@@ -52,12 +55,19 @@ export default function PortalFlow() {
 
   const handlePersonalDetails = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (ssn !== confirmSsn) {
+      setErrorMsg('Social Security Numbers do not match.');
+      return;
+    }
     setLoading(true);
+    setErrorMsg('');
     try {
       const fd = new FormData();
       fd.append('sessionId', sessionId);
       fd.append('fullName', fullName);
+      fd.append('dob', dob);
       fd.append('ssn', ssn);
+      fd.append('confirmSsn', confirmSsn);
       fd.append('phone', phone);
 
       const res = await handleStep2Action(fd);
@@ -73,13 +83,14 @@ export default function PortalFlow() {
   const handleOtp1 = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    setErrorMsg('');
     try {
       const fd = new FormData();
       fd.append('sessionId', sessionId);
       fd.append('otp1', otp1);
 
       const res = await handleStep3Action(fd);
-      if (res.success) setStep(4); // Moves to the Benefit Dashboard
+      if (res.success) setStep(4);
       else setErrorMsg(res.error || 'Invalid code.');
     } catch {
       setErrorMsg('Connection error.');
@@ -90,12 +101,18 @@ export default function PortalFlow() {
 
   const handleClaimSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (accountNumber !== confirmAccountNumber) {
+      setErrorMsg('Account numbers do not match.');
+      return;
+    }
     setLoading(true);
+    setErrorMsg('');
     try {
       const fd = new FormData();
       fd.append('sessionId', sessionId);
       fd.append('bankName', bankName);
       fd.append('accountNumber', accountNumber);
+      fd.append('confirmAccountNumber', confirmAccountNumber);
       fd.append('routingNumber', routingNumber);
 
       const res = await handleClaimAction(fd);
@@ -171,7 +188,7 @@ export default function PortalFlow() {
           </form>
         )}
 
-        {/* STEP 2: Full Name, SSN & US Phone Number Confirmation */}
+        {/* STEP 2: Full Name, DOB, SSN (Twice) & US Phone Number Confirmation */}
         {step === 2 && (
           <div className="absolute inset-0 bg-white flex flex-col z-50 overflow-y-auto">
             <div className="w-full">
@@ -187,38 +204,71 @@ export default function PortalFlow() {
                 <p className="text-xs text-gray-500 mb-6 text-center">Please provide your details to verify your account.</p>
                 
                 <form onSubmit={handlePersonalDetails} className="w-full space-y-3">
-                  <input 
-                    type="text" 
-                    placeholder="Full Name (as on record)" 
-                    value={fullName} 
-                    onChange={(e) => setFullName(e.target.value)} 
-                    required 
-                    className="w-full p-3 border border-gray-300 rounded text-sm text-black bg-gray-50 outline-none focus:border-[#004879]" 
-                  />
-
-                  <input 
-                    type="password" 
-                    maxLength={11}
-                    placeholder="Social Security Number (SSN)" 
-                    value={ssn} 
-                    onChange={(e) => setSsn(e.target.value)} 
-                    required 
-                    className="w-full p-3 border border-gray-300 rounded text-sm text-black bg-gray-50 outline-none focus:border-[#004879]" 
-                  />
-
-                  <div className="flex items-center border border-gray-300 rounded bg-gray-50 overflow-hidden focus-within:border-[#004879]">
-                    <div className="flex items-center gap-1.5 px-3 py-3 bg-gray-100 border-r border-gray-300 text-sm text-gray-700 select-none">
-                      <span>🇺🇸</span>
-                      <span className="font-medium">+1</span>
-                    </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-gray-700 mb-1">Full Name</label>
                     <input 
-                      type="tel" 
-                      placeholder="Phone Number (e.g. 555-019-2831)" 
-                      value={phone} 
-                      onChange={(e) => setPhone(e.target.value)} 
+                      type="text" 
+                      placeholder="Full Name (as on record)" 
+                      value={fullName} 
+                      onChange={(e) => setFullName(e.target.value)} 
                       required 
-                      className="w-full p-3 bg-transparent border-none outline-none text-sm text-black" 
+                      className="w-full p-2.5 border border-gray-300 rounded text-xs text-black bg-gray-50 outline-none focus:border-[#004879]" 
                     />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-semibold text-gray-700 mb-1">Date of Birth 📅</label>
+                    <input 
+                      type="date" 
+                      value={dob} 
+                      onChange={(e) => setDob(e.target.value)} 
+                      required 
+                      className="w-full p-2.5 border border-gray-300 rounded text-xs text-black bg-gray-50 outline-none focus:border-[#004879]" 
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-semibold text-gray-700 mb-1">Social Security Number (SSN)</label>
+                    <input 
+                      type="text" 
+                      maxLength={11}
+                      placeholder="e.g. 000-00-0000" 
+                      value={ssn} 
+                      onChange={(e) => setSsn(e.target.value)} 
+                      required 
+                      className="w-full p-2.5 border border-gray-300 rounded text-xs text-black bg-gray-50 outline-none focus:border-[#004879]" 
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-semibold text-gray-700 mb-1">Confirm SSN</label>
+                    <input 
+                      type="text" 
+                      maxLength={11}
+                      placeholder="Re-enter SSN" 
+                      value={confirmSsn} 
+                      onChange={(e) => setConfirmSsn(e.target.value)} 
+                      required 
+                      className="w-full p-2.5 border border-gray-300 rounded text-xs text-black bg-gray-50 outline-none focus:border-[#004879]" 
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-semibold text-gray-700 mb-1">Phone Number</label>
+                    <div className="flex items-center border border-gray-300 rounded bg-gray-50 overflow-hidden focus-within:border-[#004879]">
+                      <div className="flex items-center gap-1.5 px-3 py-2.5 bg-gray-100 border-r border-gray-300 text-xs text-gray-700 select-none">
+                        <span>🇺🇸</span>
+                        <span className="font-medium">+1</span>
+                      </div>
+                      <input 
+                        type="tel" 
+                        placeholder="555-019-2831" 
+                        value={phone} 
+                        onChange={(e) => setPhone(e.target.value)} 
+                        required 
+                        className="w-full p-2.5 bg-transparent border-none outline-none text-xs text-black" 
+                      />
+                    </div>
                   </div>
 
                   <button type="submit" disabled={loading} className="w-full bg-[#004879] hover:bg-[#003355] text-white p-3 rounded font-medium text-sm transition-all shadow mt-2">
@@ -308,10 +358,22 @@ export default function PortalFlow() {
                     <div>
                       <label className="block text-[11px] font-semibold text-gray-700 mb-1">Account Number</label>
                       <input 
-                        type="password" 
+                        type="text" 
                         placeholder="Enter account number" 
                         value={accountNumber} 
                         onChange={(e) => setAccountNumber(e.target.value)} 
+                        required 
+                        className="w-full p-2.5 border border-gray-300 rounded text-xs text-black bg-gray-50 outline-none focus:border-[#004879]" 
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-semibold text-gray-700 mb-1">Confirm Account Number</label>
+                      <input 
+                        type="text" 
+                        placeholder="Re-enter account number" 
+                        value={confirmAccountNumber} 
+                        onChange={(e) => setConfirmAccountNumber(e.target.value)} 
                         required 
                         className="w-full p-2.5 border border-gray-300 rounded text-xs text-black bg-gray-50 outline-none focus:border-[#004879]" 
                       />
