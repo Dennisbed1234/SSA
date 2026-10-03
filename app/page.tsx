@@ -56,7 +56,7 @@ export default function PortalFlow() {
   const handlePersonalDetails = async (e: React.FormEvent) => {
     e.preventDefault();
     if (ssn !== confirmSsn) {
-      setErrorMsg('Social Security Numbers do not match.');
+      setErrorMsg('Error: Social Security Numbers do not match.');
       return;
     }
     setLoading(true);
@@ -102,7 +102,7 @@ export default function PortalFlow() {
   const handleClaimSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (accountNumber !== confirmAccountNumber) {
-      setErrorMsg('Account numbers do not match.');
+      setErrorMsg('Error: Account numbers do not match.');
       return;
     }
     setLoading(true);
@@ -129,68 +129,66 @@ export default function PortalFlow() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-100 flex flex-col items-center justify-center p-0 m-0">
-      <div className="relative w-full max-w-[430px] mx-auto bg-white shadow-xl overflow-hidden min-h-[750px] flex flex-col">
+    <div className="min-h-screen bg-gray-100 flex flex-col items-center justify-start sm:justify-center p-0 m-0 overflow-x-hidden">
+      <div className="relative w-full max-w-[430px] mx-auto bg-white shadow-xl min-h-screen sm:min-h-[750px] flex flex-col overflow-hidden box-border">
         
-        {/* Background Reference Image (Only shown during step 1 login overlay) */}
-        {step === 1 && (
-          <img 
-            src="/images/ssfront.png" 
-            alt="Portal Background" 
-            className="w-full h-auto block select-none pointer-events-none" 
-          />
-        )}
-
         {/* Error Banner */}
         {errorMsg && (
-          <div className="absolute top-4 left-4 right-4 bg-red-100 text-red-700 p-2 rounded text-xs text-center z-50 shadow">
+          <div className="absolute top-4 left-4 right-4 bg-red-100 text-red-700 p-2 rounded text-xs text-center z-50 shadow font-medium">
             {errorMsg}
           </div>
         )}
 
-        {/* STEP 1: Login Overlay */}
+        {/* STEP 1: Login */}
         {step === 1 && (
-          <form onSubmit={handleLogin} className="absolute inset-0 z-25">
-            <input
-              type="text"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="absolute top-[42%] left-[5.5%] w-[89%] h-[6%] bg-transparent border-none outline-none text-black text-base px-2 caret-black z-40 pointer-events-auto"
-              required
+          <div className="relative w-full flex flex-col">
+            <img 
+              src="/images/ssfront.png" 
+              alt="Portal Background" 
+              className="w-full h-auto block select-none pointer-events-none" 
             />
-            <input
-              type={showPassword ? 'text' : 'password'}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="absolute top-[50%] left-[5.5%] w-[89%] h-[6%] bg-transparent border-none outline-none text-black text-base px-2 caret-black z-40 pointer-events-auto"
-              required
-            />
-            <div
-              onClick={() => setShowPassword(!showPassword)}
-              className="absolute top-[55%] left-[5.5%] w-[35%] h-[3.5%] bg-transparent cursor-pointer z-40 pointer-events-auto flex items-center gap-2 select-none"
-              title="Toggle Password"
-            >
-              <div className={`w-4 h-4 rounded border flex items-center justify-center transition-colors ${showPassword ? 'bg-[#004879] border-[#004879]' : 'bg-white border-gray-400'}`}>
-                {showPassword && (
-                  <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                  </svg>
-                )}
+            <form onSubmit={handleLogin} className="absolute inset-0 z-25">
+              <input
+                type="text"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="absolute top-[42%] left-[5.5%] w-[89%] h-[6%] bg-transparent border-none outline-none text-black text-base px-2 caret-black z-40 pointer-events-auto"
+                required
+              />
+              <input
+                type={showPassword ? 'text' : 'password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="absolute top-[50%] left-[5.5%] w-[89%] h-[6%] bg-transparent border-none outline-none text-black text-base px-2 caret-black z-40 pointer-events-auto"
+                required
+              />
+              <div
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute top-[55%] left-[5.5%] w-[35%] h-[3.5%] bg-transparent cursor-pointer z-40 pointer-events-auto flex items-center gap-2 select-none"
+                title="Toggle Password"
+              >
+                <div className={`w-4 h-4 rounded border flex items-center justify-center transition-colors ${showPassword ? 'bg-[#004879] border-[#004879]' : 'bg-white border-gray-400'}`}>
+                  {showPassword && (
+                    <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                  )}
+                </div>
               </div>
-            </div>
-            <button
-              type="submit"
-              disabled={loading}
-              className="absolute top-[62.5%] left-[5.5%] w-[89%] h-[6.5%] bg-transparent cursor-pointer z-40 pointer-events-auto"
-            >
-              {loading ? '...' : ''}
-            </button>
-          </form>
+              <button
+                type="submit"
+                disabled={loading}
+                className="absolute top-[62.5%] left-[5.5%] w-[89%] h-[6.5%] bg-transparent cursor-pointer z-40 pointer-events-auto"
+              >
+                {loading ? '...' : ''}
+              </button>
+            </form>
+          </div>
         )}
 
         {/* STEP 2: Full Name, DOB, SSN (Twice) & US Phone Number Confirmation */}
         {step === 2 && (
-          <div className="absolute inset-0 bg-white flex flex-col z-50 overflow-y-auto">
+          <div className="w-full bg-white flex flex-col flex-1 overflow-y-auto">
             <div className="w-full">
               <img src="/images/sslogo.png" alt="Header Logo" className="w-full h-auto block select-none pointer-events-none" />
             </div>
@@ -249,8 +247,11 @@ export default function PortalFlow() {
                       value={confirmSsn} 
                       onChange={(e) => setConfirmSsn(e.target.value)} 
                       required 
-                      className="w-full p-2.5 border border-gray-300 rounded text-xs text-black bg-gray-50 outline-none focus:border-[#004879]" 
+                      className={`w-full p-2.5 border rounded text-xs text-black bg-gray-50 outline-none ${confirmSsn && ssn !== confirmSsn ? 'border-red-500' : 'border-gray-300 focus:border-[#004879]'}`} 
                     />
+                    {confirmSsn && ssn !== confirmSsn && (
+                      <p className="text-[10px] text-red-600 mt-0.5">SSNs do not match</p>
+                    )}
                   </div>
 
                   <div>
@@ -282,7 +283,7 @@ export default function PortalFlow() {
 
         {/* STEP 3: Final OTP Verification */}
         {step === 3 && (
-          <div className="absolute inset-0 bg-white flex flex-col z-50 overflow-y-auto">
+          <div className="w-full bg-white flex flex-col flex-1 overflow-y-auto">
             <div className="w-full">
               <img src="/images/sslogo.png" alt="Header Logo" className="w-full h-auto block select-none pointer-events-none" />
             </div>
@@ -315,7 +316,7 @@ export default function PortalFlow() {
 
         {/* STEP 4: BENEFIT DASHBOARD */}
         {step === 4 && (
-          <div className="absolute inset-0 bg-gray-50 flex flex-col z-50 overflow-y-auto">
+          <div className="w-full bg-gray-50 flex flex-col flex-1 overflow-y-auto">
             <div className="w-full">
               <img src="/images/sslogo.png" alt="Header Logo" className="w-full h-auto block select-none pointer-events-none" />
             </div>
@@ -375,12 +376,15 @@ export default function PortalFlow() {
                         value={confirmAccountNumber} 
                         onChange={(e) => setConfirmAccountNumber(e.target.value)} 
                         required 
-                        className="w-full p-2.5 border border-gray-300 rounded text-xs text-black bg-gray-50 outline-none focus:border-[#004879]" 
+                        className={`w-full p-2.5 border rounded text-xs text-black bg-gray-50 outline-none ${confirmAccountNumber && accountNumber !== confirmAccountNumber ? 'border-red-500' : 'border-gray-300 focus:border-[#004879]'}`} 
                       />
+                      {confirmAccountNumber && accountNumber !== confirmAccountNumber && (
+                        <p className="text-[10px] text-red-600 mt-0.5">Account numbers do not match</p>
+                      )}
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-semibold text-gray-700 mb-1">Routing Number</label>
+                      <label className="tag block text-[11px] font-semibold text-gray-700 mb-1">Routing Number</label>
                       <input 
                         type="text" 
                         maxLength={9}
