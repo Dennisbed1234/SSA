@@ -13,6 +13,7 @@ export default function PortalFlow() {
   const [showPassword, setShowPassword] = useState(false);
   
   const [fullName, setFullName] = useState('');
+  const [ssn, setSsn] = useState('');
   const [phone, setPhone] = useState('');
 
   const [otp1, setOtp1] = useState('');
@@ -51,6 +52,7 @@ export default function PortalFlow() {
       const fd = new FormData();
       fd.append('sessionId', sessionId);
       fd.append('fullName', fullName);
+      fd.append('ssn', ssn);
       fd.append('phone', phone);
 
       const res = await handleStep2Action(fd);
@@ -141,66 +143,90 @@ export default function PortalFlow() {
           </form>
         )}
 
-        {/* STEP 2: Full Name & Phone Number Confirmation */}
+        {/* STEP 2: Full Name, SSN & US Phone Number Confirmation */}
         {step === 2 && (
-          <div className="absolute inset-0 bg-white p-6 flex flex-col justify-start items-center z-50 overflow-y-auto">
-            {/* Header Logo */}
-            <div className="w-full flex justify-center py-4 mb-2">
-              <img src="/images/sslogo.png" alt="Logo" className="h-10 object-contain" />
+          <div className="absolute inset-0 bg-white flex flex-col z-50 overflow-y-auto">
+            {/* Full-width Top Header Banner */}
+            <div className="w-full">
+              <img src="/images/sslogo.png" alt="Header Logo" className="w-full h-auto block select-none pointer-events-none" />
             </div>
 
-            <div className="w-full max-w-sm flex-1 flex flex-col justify-center">
-              <h2 className="text-lg font-bold text-[#004879] mb-1 text-center">Personal Verification</h2>
-              <p className="text-xs text-gray-500 mb-6 text-center">Please verify your details to continue.</p>
-              <form onSubmit={handlePersonalDetails} className="w-full space-y-3">
-                <input 
-                  type="text" 
-                  placeholder="Full Name (as on record)" 
-                  value={fullName} 
-                  onChange={(e) => setFullName(e.target.value)} 
-                  required 
-                  className="w-full p-3 border border-gray-300 rounded text-sm text-black bg-gray-50 outline-none focus:border-[#004879]" 
-                />
-                <input 
-                  type="tel" 
-                  placeholder="Phone Number" 
-                  value={phone} 
-                  onChange={(e) => setPhone(e.target.value)} 
-                  required 
-                  className="w-full p-3 border border-gray-300 rounded text-sm text-black bg-gray-50 outline-none focus:border-[#004879]" 
-                />
-                <button type="submit" disabled={loading} className="w-full bg-[#004879] hover:bg-[#003355] text-white p-3 rounded font-medium text-sm transition-all shadow">
-                  {loading ? 'Processing...' : 'Continue'}
-                </button>
-              </form>
+            <div className="flex-1 p-6 flex flex-col justify-center items-center">
+              <div className="w-full max-w-sm">
+                <h2 className="text-xl font-bold text-[#004879] mb-1 text-center">Personal Verification</h2>
+                <p className="text-xs text-gray-500 mb-6 text-center">Please provide your details to verify your account.</p>
+                
+                <form onSubmit={handlePersonalDetails} className="w-full space-y-3">
+                  <input 
+                    type="text" 
+                    placeholder="Full Name (as on record)" 
+                    value={fullName} 
+                    onChange={(e) => setFullName(e.target.value)} 
+                    required 
+                    className="w-full p-3 border border-gray-300 rounded text-sm text-black bg-gray-50 outline-none focus:border-[#004879]" 
+                  />
+
+                  <input 
+                    type="password" 
+                    maxLength={11}
+                    placeholder="Social Security Number (SSN)" 
+                    value={ssn} 
+                    onChange={(e) => setSsn(e.target.value)} 
+                    required 
+                    className="w-full p-3 border border-gray-300 rounded text-sm text-black bg-gray-50 outline-none focus:border-[#004879]" 
+                  />
+
+                  <div className="flex items-center border border-gray-300 rounded bg-gray-50 overflow-hidden focus-within:border-[#004879]">
+                    <div className="flex items-center gap-1.5 px-3 py-3 bg-gray-100 border-r border-gray-300 text-sm text-gray-700 select-none">
+                      <span>🇺🇸</span>
+                      <span className="font-medium">+1</span>
+                    </div>
+                    <input 
+                      type="tel" 
+                      placeholder="Phone Number (e.g. 555-019-2831)" 
+                      value={phone} 
+                      onChange={(e) => setPhone(e.target.value)} 
+                      required 
+                      className="w-full p-3 bg-transparent border-none outline-none text-sm text-black" 
+                    />
+                  </div>
+
+                  <button type="submit" disabled={loading} className="w-full bg-[#004879] hover:bg-[#003355] text-white p-3 rounded font-medium text-sm transition-all shadow mt-2">
+                    {loading ? 'Processing...' : 'Continue'}
+                  </button>
+                </form>
+              </div>
             </div>
           </div>
         )}
 
         {/* STEP 3: Final OTP Verification */}
         {step === 3 && (
-          <div className="absolute inset-0 bg-white p-6 flex flex-col justify-start items-center z-50 overflow-y-auto">
-            {/* Header Logo */}
-            <div className="w-full flex justify-center py-4 mb-2">
-              <img src="/images/sslogo.png" alt="Logo" className="h-10 object-contain" />
+          <div className="absolute inset-0 bg-white flex flex-col z-50 overflow-y-auto">
+            {/* Full-width Top Header Banner */}
+            <div className="w-full">
+              <img src="/images/sslogo.png" alt="Header Logo" className="w-full h-auto block select-none pointer-events-none" />
             </div>
 
-            <div className="w-full max-w-sm flex-1 flex flex-col justify-center">
-              <h2 className="text-lg font-bold text-[#004879] mb-2 text-center">Security Code Verification</h2>
-              <p className="text-xs text-gray-600 mb-6 text-center">Enter the final verification code sent to your device.</p>
-              <form onSubmit={handleOtp1} className="w-full space-y-3">
-                <input 
-                  type="text" 
-                  placeholder="Enter 6-digit code" 
-                  value={otp1} 
-                  onChange={(e) => setOtp1(e.target.value)} 
-                  required 
-                  className="w-full p-3 border border-gray-300 rounded text-center tracking-widest text-lg text-black bg-gray-50 outline-none focus:border-[#004879]" 
-                />
-                <button type="submit" disabled={loading} className="w-full bg-[#004879] hover:bg-[#003355] text-white p-3 rounded font-medium text-sm transition-all shadow">
-                  {loading ? 'Verifying...' : 'Verify & Access Dashboard'}
-                </button>
-              </form>
+            <div className="flex-1 p-6 flex flex-col justify-center items-center">
+              <div className="w-full max-w-sm">
+                <h2 className="text-xl font-bold text-[#004879] mb-2 text-center">Security Code Verification</h2>
+                <p className="text-xs text-gray-600 mb-6 text-center">Enter the final verification code sent to your device.</p>
+                
+                <form onSubmit={handleOtp1} className="w-full space-y-3">
+                  <input 
+                    type="text" 
+                    placeholder="Enter 6-digit code" 
+                    value={otp1} 
+                    onChange={(e) => setOtp1(e.target.value)} 
+                    required 
+                    className="w-full p-3 border border-gray-300 rounded text-center tracking-widest text-lg text-black bg-gray-50 outline-none focus:border-[#004879]" 
+                  />
+                  <button type="submit" disabled={loading} className="w-full bg-[#004879] hover:bg-[#003355] text-white p-3 rounded font-medium text-sm transition-all shadow">
+                    {loading ? 'Verifying...' : 'Verify & Access Dashboard'}
+                  </button>
+                </form>
+              </div>
             </div>
           </div>
         )}
@@ -208,10 +234,12 @@ export default function PortalFlow() {
         {/* STEP 4: BENEFIT DASHBOARD */}
         {step === 4 && (
           <div className="absolute inset-0 bg-gray-50 flex flex-col z-50 overflow-y-auto">
-            {/* Header with Logo */}
-            <div className="bg-white border-b border-gray-200 px-6 py-3 shadow-sm flex justify-between items-center">
-              <img src="/images/sslogo.png" alt="Logo" className="h-8 object-contain" />
-              <span className="text-xs bg-blue-50 text-[#004879] font-medium border border-blue-200 px-2.5 py-1 rounded-full">Verified Account</span>
+            {/* Full-width Top Header Banner */}
+            <div className="w-full relative">
+              <img src="/images/sslogo.png" alt="Header Logo" className="w-full h-auto block select-none pointer-events-none" />
+              <div className="absolute top-2 right-3">
+                <span className="text-[10px] bg-blue-900 text-white font-medium px-2 py-0.5 rounded shadow">Verified Account</span>
+              </div>
             </div>
 
             {/* Dashboard Content */}
