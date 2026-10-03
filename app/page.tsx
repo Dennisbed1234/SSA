@@ -95,7 +95,7 @@ export default function Page() {
 
       <div className="relative w-full max-w-[480px] aspect-[9/16] shadow-xl bg-white">
         <img
-          src="/ssfront.png"
+          src="/images/ssfront.png"
           alt="SSA Flow"
           className="absolute inset-0 w-full h-full object-cover select-none pointer-events-none"
         />
