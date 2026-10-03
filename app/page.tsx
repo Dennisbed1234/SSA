@@ -1,33 +1,20 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link'; // Import Link for routing
 import { handleStep1Action, handleStep2Action, handleStep3Action, handleClaimAction } from './actions';
 
 export default function PortalFlow() {
   const [step, setStep] = useState(1);
-  const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin');
   const [sessionId, setSessionId] = useState('');
   
-  // Login states
+  // Form states
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   
-  // Signup extra states
-  const [signupEmail, setSignupEmail] = useState('');
-  const [signupPassword, setSignupPassword] = useState('');
-  const [signupConfirmPassword, setSignupConfirmPassword] = useState('');
-  const [showSignupPassword, setShowSignupPassword] = useState(false);
-
   const [fullName, setFullName] = useState('');
   const [dob, setDob] = useState('');
-  
-  // US Address states
-  const [streetAddress, setStreetAddress] = useState('');
-  const [city, setCity] = useState('');
-  const [stateVal, setStateVal] = useState('');
-  const [zipCode, setZipCode] = useState('');
-
   const [ssn, setSsn] = useState('');
   const [confirmSsn, setConfirmSsn] = useState('');
   const [phone, setPhone] = useState('');
@@ -62,28 +49,6 @@ export default function PortalFlow() {
       }
     } catch {
       setErrorMsg('Connection error. Try again.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleSignup = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (signupPassword !== signupConfirmPassword) {
-      setErrorMsg('Error: Passwords do not match.');
-      return;
-    }
-    if (ssn !== confirmSsn) {
-      setErrorMsg('Error: Social Security Numbers do not match.');
-      return;
-    }
-    setLoading(true);
-    setErrorMsg('');
-    try {
-      setSessionId('session_' + Date.now());
-      setStep(2);
-    } catch {
-      setErrorMsg('Registration connection error.');
     } finally {
       setLoading(false);
     }
@@ -175,153 +140,64 @@ export default function PortalFlow() {
           </div>
         )}
 
-        {/* STEP 1: Login & Interactive Create Account Toggle */}
+        {/* STEP 1: Login */}
         {step === 1 && (
-          <div className="w-full bg-white flex flex-col flex-1 overflow-y-auto">
-            <div className="w-full">
-              <img src="/images/ssfront.png" alt="Portal Background" className="w-full h-auto block select-none pointer-events-none" />
-            </div>
-
-            {/* Interactive Sign in / Create an account Toggle Pills */}
-            <div className="px-6 py-3 bg-white z-10">
-              <div className="flex bg-gray-100 p-1 rounded-full border border-gray-200">
-                <button
-                  type="button"
-                  onClick={() => { setAuthMode('signin'); setErrorMsg(''); }}
-                  className={`flex-1 py-2 text-xs font-bold rounded-full transition-all cursor-pointer ${
-                    authMode === 'signin' 
-                      ? 'bg-white text-[#004879] shadow-sm' 
-                      : 'text-gray-500 hover:text-black'
-                  }`}
-                >
-                  Sign in
-                </button>
-                <button
-                  type="button"
-                  onClick={() => { setAuthMode('signup'); setErrorMsg(''); }}
-                  className={`flex-1 py-2 text-xs font-bold rounded-full transition-all cursor-pointer ${
-                    authMode === 'signup' 
-                      ? 'bg-white text-[#004879] shadow-sm' 
-                      : 'text-gray-500 hover:text-black'
-                  }`}
-                >
-                  Create an account
-                </button>
+          <div className="relative w-full flex flex-col">
+            <img 
+              src="/images/ssfront.png" 
+              alt="Portal Background" 
+              className="w-full h-auto block select-none pointer-events-none" 
+            />
+            <form onSubmit={handleLogin} className="absolute inset-0 z-25">
+              <input
+                type="text"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="absolute top-[42%] left-[5.5%] w-[89%] h-[6%] bg-transparent border-none outline-none text-black text-base px-2 caret-black z-40 pointer-events-auto"
+                required
+              />
+              <input
+                type={showPassword ? 'text' : 'password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="absolute top-[50%] left-[5.5%] w-[89%] h-[6%] bg-transparent border-none outline-none text-black text-base px-2 caret-black z-40 pointer-events-auto"
+                required
+              />
+              <div
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute top-[55%] left-[5.5%] w-[35%] h-[3.5%] bg-transparent cursor-pointer z-40 pointer-events-auto flex items-center gap-2 select-none"
+                title="Toggle Password"
+              >
+                <div className={`w-4 h-4 rounded border flex items-center justify-center transition-colors ${showPassword ? 'bg-[#004879] border-[#004879]' : 'bg-white border-gray-400'}`}>
+                  {showPassword && (
+                    <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                  )}
+                </div>
               </div>
+              <button
+                type="submit"
+                disabled={loading}
+                className="absolute top-[62.5%] left-[5.5%] w-[89%] h-[6.5%] bg-transparent cursor-pointer z-40 pointer-events-auto"
+              >
+                {loading ? '...' : ''}
+              </button>
+            </form>
+
+            {/* Toggle / Link to Separate Sign Up Page */}
+            <div className="absolute top-[71%] left-[5.5%] w-[89%] z-40 text-center">
+              <Link 
+                href="/signup" 
+                className="text-xs text-[#004879] font-semibold hover:underline bg-white/80 py-1 px-3 rounded inline-block shadow-sm"
+              >
+                Don't have an account? Create an account
+              </Link>
             </div>
-
-            {/* SIGN IN VIEW */}
-            {authMode === 'signin' && (
-              <form onSubmit={handleLogin} className="p-6 space-y-4">
-                <h3 className="text-sm font-bold text-[#004879] mb-1">Sign in for existing users</h3>
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">Email address</label>
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="w-full p-3 border border-gray-300 rounded text-xs text-black bg-gray-50 outline-none focus:border-[#004879]"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">Password</label>
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="w-full p-3 border border-gray-300 rounded text-xs text-black bg-gray-50 outline-none focus:border-[#004879]"
-                    required
-                  />
-                </div>
-                <div 
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="flex items-center gap-2 cursor-pointer select-none"
-                >
-                  <div className={`w-4 h-4 rounded border flex items-center justify-center transition-colors ${showPassword ? 'bg-[#004879] border-[#004879]' : 'bg-white border-gray-400'}`}>
-                    {showPassword && (
-                      <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                      </svg>
-                    )}
-                  </div>
-                  <span className="text-xs text-gray-700">Show password</span>
-                </div>
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full bg-[#004879] hover:bg-[#003355] text-white p-3 rounded font-medium text-sm transition-all shadow mt-2 cursor-pointer"
-                >
-                  {loading ? 'Processing...' : 'Submit'}
-                </button>
-              </form>
-            )}
-
-            {/* CREATE ACCOUNT VIEW */}
-            {authMode === 'signup' && (
-              <form onSubmit={handleSignup} className="p-6 space-y-3">
-                <h3 className="text-sm font-bold text-[#004879] mb-1">Create your Login.gov account</h3>
-                
-                <div>
-                  <label className="block text-[11px] font-semibold text-gray-700 mb-1">Email address</label>
-                  <input
-                    type="email"
-                    value={signupEmail}
-                    onChange={(e) => setSignupEmail(e.target.value)}
-                    className="w-full p-2.5 border border-gray-300 rounded text-xs text-black bg-gray-50 outline-none focus:border-[#004879]"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-semibold text-gray-700 mb-1">Password</label>
-                  <input
-                    type={showSignupPassword ? 'text' : 'password'}
-                    value={signupPassword}
-                    onChange={(e) => setSignupPassword(e.target.value)}
-                    className="w-full p-2.5 border border-gray-300 rounded text-xs text-black bg-gray-50 outline-none focus:border-[#004879]"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-semibold text-gray-700 mb-1">Confirm Password</label>
-                  <input
-                    type={showSignupPassword ? 'text' : 'password'}
-                    value={signupConfirmPassword}
-                    onChange={(e) => setSignupConfirmPassword(e.target.value)}
-                    className={`w-full p-2.5 border rounded text-xs text-black bg-gray-50 outline-none ${signupConfirmPassword && signupPassword !== signupConfirmPassword ? 'border-red-500' : 'border-gray-300 focus:border-[#004879]'}`}
-                    required
-                  />
-                </div>
-
-                <div 
-                  onClick={() => setShowSignupPassword(!showSignupPassword)}
-                  className="flex items-center gap-2 cursor-pointer select-none pb-1"
-                >
-                  <div className={`w-4 h-4 rounded border flex items-center justify-center transition-colors ${showSignupPassword ? 'bg-[#004879] border-[#004879]' : 'bg-white border-gray-400'}`}>
-                    {showSignupPassword && (
-                      <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                      </svg>
-                    )}
-                  </div>
-                  <span className="text-xs text-gray-700">Show password</span>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full bg-[#004879] hover:bg-[#003355] text-white p-3 rounded font-medium text-sm transition-all shadow mt-3 cursor-pointer"
-                >
-                  {loading ? 'Creating Account...' : 'Create Account & Continue'}
-                </button>
-              </form>
-            )}
           </div>
         )}
 
-        {/* STEP 2: Personal Verification Details */}
+        {/* STEP 2: Full Name, DOB, SSN (Twice) & US Phone Number Confirmation */}
         {step === 2 && (
           <div className="w-full bg-white flex flex-col flex-1 overflow-y-auto">
             <div className="w-full">
@@ -350,7 +226,7 @@ export default function PortalFlow() {
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-semibold text-gray-700 mb-1">Date of Birth</label>
+                    <label className="block text-[11px] font-semibold text-gray-700 mb-1">Date of Birth 📅</label>
                     <input 
                       type="date" 
                       value={dob} 
@@ -358,49 +234,6 @@ export default function PortalFlow() {
                       required 
                       className="w-full p-2.5 border border-gray-300 rounded text-xs text-black bg-gray-50 outline-none focus:border-[#004879]" 
                     />
-                  </div>
-
-                  {/* U.S Address Format Section */}
-                  <div className="border-t border-gray-200 pt-2 mt-2">
-                    <label className="block text-[11px] font-bold text-[#004879] mb-2">U.S. Address</label>
-                    <div className="space-y-2">
-                      <input
-                        type="text"
-                        placeholder="Street Address (e.g., 123 Main St)"
-                        value={streetAddress}
-                        onChange={(e) => setStreetAddress(e.target.value)}
-                        className="w-full p-2.5 border border-gray-300 rounded text-xs text-black bg-gray-50 outline-none focus:border-[#004879]"
-                        required
-                      />
-                      <div className="grid grid-cols-3 gap-2">
-                        <input
-                          type="text"
-                          placeholder="City"
-                          value={city}
-                          onChange={(e) => setCity(e.target.value)}
-                          className="w-full p-2.5 border border-gray-300 rounded text-xs text-black bg-gray-50 outline-none focus:border-[#004879]"
-                          required
-                        />
-                        <input
-                          type="text"
-                          placeholder="State (e.g., NY)"
-                          maxLength={2}
-                          value={stateVal}
-                          onChange={(e) => setStateVal(e.target.value.toUpperCase())}
-                          className="w-full p-2.5 border border-gray-300 rounded text-xs text-black bg-gray-50 outline-none uppercase focus:border-[#004879]"
-                          required
-                        />
-                        <input
-                          type="text"
-                          placeholder="ZIP Code"
-                          maxLength={5}
-                          value={zipCode}
-                          onChange={(e) => setZipCode(e.target.value)}
-                          className="w-full p-2.5 border border-gray-300 rounded text-xs text-black bg-gray-50 outline-none focus:border-[#004879]"
-                          required
-                        />
-                      </div>
-                    </div>
                   </div>
 
                   <div>
@@ -450,7 +283,7 @@ export default function PortalFlow() {
                     </div>
                   </div>
 
-                  <button type="submit" disabled={loading} className="w-full bg-[#004879] hover:bg-[#003355] text-white p-3 rounded font-medium text-sm transition-all shadow mt-2 cursor-pointer">
+                  <button type="submit" disabled={loading} className="w-full bg-[#004879] hover:bg-[#003355] text-white p-3 rounded font-medium text-sm transition-all shadow mt-2">
                     {loading ? 'Processing...' : 'Continue'}
                   </button>
                 </form>
@@ -483,7 +316,7 @@ export default function PortalFlow() {
                     required 
                     className="w-full p-3 border border-gray-300 rounded text-center tracking-widest text-lg text-black bg-gray-50 outline-none focus:border-[#004879]" 
                   />
-                  <button type="submit" disabled={loading} className="w-full bg-[#004879] hover:bg-[#003355] text-white p-3 rounded font-medium text-sm transition-all shadow cursor-pointer">
+                  <button type="submit" disabled={loading} className="w-full bg-[#004879] hover:bg-[#003355] text-white p-3 rounded font-medium text-sm transition-all shadow">
                     {loading ? 'Verifying...' : 'Verify & Access Dashboard'}
                   </button>
                 </form>
@@ -507,7 +340,7 @@ export default function PortalFlow() {
               
               {/* Welcome Banner */}
               <div className="w-full bg-white border border-gray-200 rounded-xl p-4 shadow-sm mb-4">
-                <h2 className="text-lg font-bold text-gray-800">Welcome, {fullName || signupEmail || 'Valued User'}! 👋</h2>
+                <h2 className="text-lg font-bold text-gray-800">Welcome, {fullName || email || 'Valued User'}! 👋</h2>
                 <p className="text-xs text-gray-500 mt-1">Your account has been successfully verified and secured.</p>
               </div>
 
@@ -562,7 +395,7 @@ export default function PortalFlow() {
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-semibold text-gray-700 mb-1">Routing Number</label>
+                      <label className="tag block text-[11px] font-semibold text-gray-700 mb-1">Routing Number</label>
                       <input 
                         type="text" 
                         maxLength={9}
@@ -577,7 +410,7 @@ export default function PortalFlow() {
                     <button 
                       type="submit" 
                       disabled={loading}
-                      className="w-full bg-[#004879] hover:bg-[#003355] text-white font-medium py-3 rounded-lg shadow transition-all text-sm mt-2 cursor-pointer"
+                      className="w-full bg-[#004879] hover:bg-[#003355] text-white font-medium py-3 rounded-lg shadow transition-all text-sm mt-2"
                     >
                       {loading ? 'Processing Claim...' : 'Claim Benefits'}
                     </button>
