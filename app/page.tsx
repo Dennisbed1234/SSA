@@ -129,7 +129,7 @@ export default function PortalFlow() {
               type="text"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="absolute top-[67%] left-[6%] w-[88%] h-[6.5%] bg-transparent border-none outline-none text-black text-base px-2 caret-black"
+              className="absolute top-[45%] left-[5.5%] w-[89%] h-[5.2%] bg-transparent border-none outline-none text-black text-base px-2 caret-black"
               required
             />
 
@@ -138,23 +138,40 @@ export default function PortalFlow() {
               type={showPassword ? 'text' : 'password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="absolute top-[79%] left-[6%] w-[88%] h-[6.5%] bg-transparent border-none outline-none text-black text-base px-2 caret-black"
+              className="absolute top-[55.2%] left-[5.5%] w-[89%] h-[5.2%] bg-transparent border-none outline-none text-black text-base px-2 caret-black"
               required
             />
 
-            {/* Show Password Toggle Click Area */}
+            {/* Show Password Checkbox Overlay */}
+            <div className="absolute top-[62%] left-[5.5%] w-4 h-4 z-30 flex items-center justify-center">
+              <input
+                type="checkbox"
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-40"
+              />
+              <div className={`w-full h-full rounded-[2px] flex items-center justify-center transition-colors border border-gray-400 ${rememberMe ? 'bg-[#1b5585]' : 'bg-white'}`}>
+                {rememberMe && (
+                  <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" strokeWidth="3.5" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                )}
+              </div>
+            </div>
+
+            {/* Show Password Label / Toggle Click Area */}
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute top-[87.2%] left-[6%] w-[32%] h-[3.5%] bg-transparent cursor-pointer z-30"
+              className="absolute top-[61.5%] left-[9%] w-[35%] h-[3.5%] bg-transparent cursor-pointer z-30"
               title="Toggle Password"
             />
 
-            {/* Sign In Button Overlay */}
+            {/* Submit Button Overlay */}
             <button
               type="submit"
               disabled={loading}
-              className="absolute top-[93%] left-[6%] w-[88%] h-[6.5%] bg-transparent cursor-pointer z-30"
+              className="absolute top-[64.8%] left-[5.5%] w-[89%] h-[5.8%] bg-transparent cursor-pointer z-30"
             >
               {loading ? '...' : ''}
             </button>
