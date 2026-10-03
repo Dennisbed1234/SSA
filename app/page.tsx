@@ -124,7 +124,7 @@ export default function PortalFlow() {
         {step === 1 && (
           <form onSubmit={handleLogin} className="absolute inset-0 z-25">
             
-            {/* Email / Username Field Overlay (Adjusted down slightly) */}
+            {/* Email / Username Field Overlay (Updated to 42%) */}
             <input
               type="text"
               value={email}
@@ -138,23 +138,30 @@ export default function PortalFlow() {
               type={showPassword ? 'text' : 'password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="absolute top-[50%] left-[5.5%] w-[89%] h-[6%] bg-transparent border-none outline-none text-black text-base px-2 caret-black z-40 pointer-events-auto"
+              className="absolute top-[53.5%] left-[5.5%] w-[89%] h-[6%] bg-transparent border-none outline-none text-black text-base px-2 caret-black z-40 pointer-events-auto"
               required
             />
 
-            {/* Show Password Toggle Click Area */}
-            <button
-              type="button"
+            {/* Show Password Toggle Area with Blue Ticker */}
+            <div
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute top-[57.5%] left-[5.5%] w-[35%] h-[3.5%] bg-transparent cursor-pointer z-40 pointer-events-auto"
+              className="absolute top-[64.5%] left-[5.5%] w-[35%] h-[3.5%] bg-transparent cursor-pointer z-40 pointer-events-auto flex items-center gap-2 select-none"
               title="Toggle Password"
-            />
+            >
+              <div className={`w-4 h-4 rounded border flex items-center justify-center transition-colors ${showPassword ? 'bg-[#004879] border-[#004879]' : 'bg-white border-gray-400'}`}>
+                {showPassword && (
+                  <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                )}
+              </div>
+            </div>
 
             {/* Submit Button Overlay */}
             <button
               type="submit"
               disabled={loading}
-              className="absolute top-[62.5%] left-[5.5%] w-[89%] h-[6.5%] bg-transparent cursor-pointer z-40 pointer-events-auto"
+              className="absolute top-[71.5%] left-[5.5%] w-[89%] h-[7.5%] bg-transparent cursor-pointer z-40 pointer-events-auto"
             >
               {loading ? '...' : ''}
             </button>
