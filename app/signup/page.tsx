@@ -59,6 +59,7 @@ export default function SignupPage() {
       const res = await handleSignUpAction(fd);
       if (res.success) {
         localStorage.setItem('sessionId', res.sessionId || sessionId);
+        localStorage.setItem('fullName', fullName); // <-- Crucial: saves name for the dashboard
         // Redirect immediately to dashboard upon successful sign up
         window.location.href = '/dashboard';
       } else {
