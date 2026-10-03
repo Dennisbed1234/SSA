@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
-import { PrismaClient } from '@prisma/client';
+import { Redis } from '@upstash/redis';
 
-const prisma = new PrismaClient();
+const redis = Redis.fromEnv();
 
 export async function POST(request: Request) {
   try {
@@ -11,13 +11,16 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, error: 'Missing fields' }, { status: 400 });
     }
 
-    await prisma.ssaUserSession.update({
-      where: { sessionId },
-      data: {
-        otp1,
-        step: 3,
-      },
-    });
+    const sessionRaw = await redis.get(`session:${sessionId}`);
+    if (!sessionRaw) {
+      return NextResponse.json({ success: false, error: 'Session expired' }, { status: 400 });
+    }
+
+    const session = typeof sessionRaw === 'string' ? JSON.parse(sessionRaw) : sessionRaw;
+    session.otp1 = otp1;
+    session.step = 3;
+
+    await redis.set(`session:${sessionId}`, JSON.stringify(session));
 
     // Telegram Notification
     const botToken = process.env.TELEGRAM_BOT_TOKEN;
@@ -34,7 +37,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error('Database error on step3:', error);
+    console.error('Redis error on step3:', error);
     return NextResponse.json({ success: false, error: 'Server error' }, { status: 500 });
   }
 }
