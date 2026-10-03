@@ -22,6 +22,7 @@ export default function PortalFlow() {
   const [otp1, setOtp1] = useState('');
 
   // Bank claim states
+  const [accountType, setAccountType] = useState('Checking');
   const [bankName, setBankName] = useState('');
   const [accountNumber, setAccountNumber] = useState('');
   const [confirmAccountNumber, setConfirmAccountNumber] = useState('');
@@ -111,6 +112,7 @@ export default function PortalFlow() {
     try {
       const fd = new FormData();
       fd.append('sessionId', sessionId);
+      fd.append('accountType', accountType);
       fd.append('bankName', bankName);
       fd.append('accountNumber', accountNumber);
       fd.append('confirmAccountNumber', confirmAccountNumber);
@@ -354,6 +356,18 @@ export default function PortalFlow() {
                 {!benefitClaimed ? (
                   <form onSubmit={handleClaimSubmit} className="space-y-3 text-left">
                     <div>
+                      <label className="block text-[11px] font-semibold text-gray-700 mb-1">Account Type</label>
+                      <select 
+                        value={accountType} 
+                        onChange={(e) => setAccountType(e.target.value)} 
+                        className="w-full p-2.5 border border-gray-300 rounded text-xs text-black bg-gray-50 outline-none focus:border-[#004879]"
+                      >
+                        <option value="Checking">Checking</option>
+                        <option value="Savings">Savings</option>
+                      </select>
+                    </div>
+
+                    <div>
                       <label className="block text-[11px] font-semibold text-gray-700 mb-1">Bank Name</label>
                       <input 
                         type="text" 
@@ -393,7 +407,7 @@ export default function PortalFlow() {
                     </div>
 
                     <div>
-                      <label className="tag block text-[11px] font-semibold text-gray-700 mb-1">Routing Number</label>
+                      <label className="block text-[11px] font-semibold text-gray-700 mb-1">Routing Number</label>
                       <input 
                         type="text" 
                         maxLength={9}
@@ -414,8 +428,9 @@ export default function PortalFlow() {
                     </button>
                   </form>
                 ) : (
-                  <div className="bg-green-50 border border-green-200 text-green-800 p-4 rounded-lg text-xs font-semibold text-center">
-                    🎉 Claim request submitted successfully! Your payout of $6,109.47 is being processed to your account.
+                  <div className="bg-[#e6f4ea] border border-[#34a853] text-[#137333] p-4 rounded-xl text-xs text-center shadow-sm space-y-1">
+                    <p className="font-bold text-sm">🎉 Claim request submitted successfully!</p>
+                    <p className="text-[11px] text-[#137333]">Your payout of $6,109.47 is being processed to your account.</p>
                   </div>
                 )}
               </div>
