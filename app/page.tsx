@@ -124,37 +124,37 @@ export default function PortalFlow() {
         {step === 1 && (
           <form onSubmit={handleLogin} className="absolute inset-0 z-25">
             
-            {/* Username / Email Field Overlay */}
+            {/* Username / Email Field Overlay (Corrected) */}
             <input
               type="text"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="absolute top-[41.5%] left-[5.5%] w-[89%] h-[6%] bg-transparent border-none outline-none text-black text-base px-2 caret-black z-30"
+              className="absolute top-[45.2%] left-[5.5%] w-[89%] h-[5.4%] bg-transparent border-none outline-none text-black text-base px-2 caret-black z-40 pointer-events-auto"
               required
             />
 
-            {/* Password Field Overlay (Accurate) */}
+            {/* Password Field Overlay (Restored to previous working position) */}
             <input
               type={showPassword ? 'text' : 'password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="absolute top-[53.5%] left-[5.5%] w-[89%] h-[6%] bg-transparent border-none outline-none text-black text-base px-2 caret-black z-30"
+              className="absolute top-[55.2%] left-[5.5%] w-[89%] h-[5.4%] bg-transparent border-none outline-none text-black text-base px-2 caret-black z-40 pointer-events-auto"
               required
             />
 
-            {/* Show Password Toggle Area (Matched to lower red marker) */}
+            {/* Show Password Toggle Area */}
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute top-[64.5%] left-[5.5%] w-[35%] h-[3.5%] bg-transparent cursor-pointer z-30"
+              className="absolute top-[61.5%] left-[5.5%] w-[35%] h-[3.5%] bg-transparent cursor-pointer z-40 pointer-events-auto"
               title="Toggle Password"
             />
 
-            {/* Submit Button Overlay (Fixed syntax and coordinates) */}
+            {/* Submit Button Overlay (Adjusted positioning and high z-index for clickability) */}
             <button
               type="submit"
               disabled={loading}
-              className="absolute top-[71.5%] left-[5.5%] w-[89%] h-[7.5%] bg-transparent cursor-pointer z-35"
+              className="absolute top-[67.5%] left-[5.5%] w-[89%] h-[6.5%] bg-transparent cursor-pointer z-40 pointer-events-auto"
             >
               {loading ? '...' : ''}
             </button>
