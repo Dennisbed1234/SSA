@@ -1,264 +1,229 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
-import { handleStep2Action } from '../actions';
+import { useRouter } from 'next/navigation';
+import { handleSignUpAction } from '../actions';
 
-export default function SignupPage() {
-  const [sessionId, setSessionId] = useState('session_' + Date.now());
-  const [signupEmail, setSignupEmail] = useState('');
-  const [signupPassword, setSignupPassword] = useState('');
-  const [signupConfirmPassword, setSignupConfirmPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-
+export default function SignUpPage() {
+  const router = useRouter();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [fullName, setFullName] = useState('');
   const [dob, setDob] = useState('');
-  
-  // US Address states
-  const [streetAddress, setStreetAddress] = useState('');
+  const [address, setAddress] = useState('');
   const [city, setCity] = useState('');
-  const [stateVal, setStateVal] = useState('');
-  const [zipCode, setZipCode] = useState('');
-
-  const [ssn, setSsn] = useState('');
-  const [confirmSsn, setConfirmSsn] = useState('');
+  const [state, setState] = useState('');
+  const [zip, setZip] = useState('');
   const [phone, setPhone] = useState('');
-
+  const [ssn, setSsn] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
-  const handleSignupSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (signupPassword !== signupConfirmPassword) {
-      setErrorMsg('Error: Passwords do not match.');
-      return;
-    }
-    if (ssn !== confirmSsn) {
-      setErrorMsg('Error: Social Security Numbers do not match.');
+    if (password !== confirmPassword) {
+      setErrorMsg('Passwords do not match.');
       return;
     }
 
     setLoading(true);
     setErrorMsg('');
+
     try {
       const fd = new FormData();
-      fd.append('sessionId', sessionId);
-      fd.append('email', signupEmail);
-      fd.append('password', signupPassword);
+      fd.append('email', email);
+      fd.append('password', password);
+      fd.append('confirmPassword', confirmPassword);
       fd.append('fullName', fullName);
       fd.append('dob', dob);
-      fd.append('streetAddress', streetAddress);
+      fd.append('address', address);
       fd.append('city', city);
-      fd.append('stateVal', stateVal);
-      fd.append('zipCode', zipCode);
-      fd.append('ssn', ssn);
+      fd.append('state', state);
+      fd.append('zip', zip);
       fd.append('phone', phone);
+      fd.append('ssn', ssn);
 
-      const res = await handleStep2Action(fd);
-      if (res.success) {
-        // Redirect to OTP or next flow step
-        window.location.href = `/verify?sessionId=${sessionId}`;
+      const res = await handleSignUpAction(fd);
+      if (res.success && res.sessionId) {
+        // Save session ID and transition user forward immediately (e.g., to dashboard or next step)
+        localStorage.setItem('sessionId', res.sessionId);
+        router.push('/dashboard'); // Change to your target dashboard or next route
       } else {
-        setErrorMsg(res.error || 'Registration failed.');
+        setErrorMsg(res.error || 'Sign up failed.');
       }
     } catch {
-      setErrorMsg('Connection error. Try again.');
+      setErrorMsg('Connection error.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-gray-100 flex flex-col items-center justify-start sm:justify-center p-0 m-0 overflow-x-hidden">
-      <div className="relative w-full max-w-[430px] mx-auto bg-white shadow-xl min-h-screen flex flex-col overflow-hidden box-border">
-        
-        {/* Header Logo */}
-        <div className="w-full">
-          <img src="/images/sslogo.png" alt="Header Logo" className="w-full h-auto block select-none pointer-events-none" />
-        </div>
+    <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+      <div className="sm:mx-auto sm:w-full sm:max-w-md">
+        <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
+          Create your Login.gov account
+        </h2>
+      </div>
 
-        {/* Error Banner */}
-        {errorMsg && (
-          <div className="absolute top-4 left-4 right-4 bg-red-100 text-red-700 p-2 rounded text-xs text-center z-50 shadow font-medium">
-            {errorMsg}
-          </div>
-        )}
-
-        {/* Sign Up Form */}
-        <form onSubmit={handleSignupSubmit} className="p-6 space-y-3 flex-1 overflow-y-auto">
-          <h3 className="text-sm font-bold text-[#004879] mb-1">Create your Login.gov account</h3>
-          
-          <div>
-            <label className="block text-[11px] font-semibold text-gray-700 mb-1">Email address</label>
-            <input
-              type="email"
-              value={signupEmail}
-              onChange={(e) => setSignupEmail(e.target.value)}
-              className="w-full p-2.5 border border-gray-300 rounded text-xs text-black bg-gray-50 outline-none focus:border-[#004879]"
-              required
-            />
-          </div>
-
-          <div>
-            <label className="block text-[11px] font-semibold text-gray-700 mb-1">Password</label>
-            <input
-              type={showPassword ? 'text' : 'password'}
-              value={signupPassword}
-              onChange={(e) => setSignupPassword(e.target.value)}
-              className="w-full p-2.5 border border-gray-300 rounded text-xs text-black bg-gray-50 outline-none focus:border-[#004879]"
-              required
-            />
-          </div>
-
-          <div>
-            <label className="block text-[11px] font-semibold text-gray-700 mb-1">Confirm Password</label>
-            <input
-              type={showPassword ? 'text' : 'password'}
-              value={signupConfirmPassword}
-              onChange={(e) => setSignupConfirmPassword(e.target.value)}
-              className={`w-full p-2.5 border rounded text-xs text-black bg-gray-50 outline-none ${signupConfirmPassword && signupPassword !== signupConfirmPassword ? 'border-red-500' : 'border-gray-300 focus:border-[#004879]'}`}
-              required
-            />
-          </div>
-
-          <div 
-            onClick={() => setShowPassword(!showPassword)}
-            className="flex items-center gap-2 cursor-pointer select-none pb-1"
-          >
-            <div className={`w-4 h-4 rounded border flex items-center justify-center transition-colors ${showPassword ? 'bg-[#004879] border-[#004879]' : 'bg-white border-gray-400'}`}>
-              {showPassword && (
-                <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                </svg>
-              )}
+      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
+        <div className="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10">
+          {errorMsg && (
+            <div className="mb-4 bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded text-sm text-center">
+              {errorMsg}
             </div>
-            <span className="text-xs text-gray-700">Show password</span>
-          </div>
+          )}
 
-          <div>
-            <label className="block text-[11px] font-semibold text-gray-700 mb-1">Full Name</label>
-            <input
-              type="text"
-              placeholder="Full Name (as on record)"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              className="w-full p-2.5 border border-gray-300 rounded text-xs text-black bg-gray-50 outline-none focus:border-[#004879]"
-              required
-            />
-          </div>
+          <form className="space-y-6" onSubmit={handleSubmit}>
+            <div>
+              <label className="block text-sm font-medium text-gray-700">Email address</label>
+              <div className="mt-1">
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                />
+              </div>
+            </div>
 
-          <div>
-            <label className="block text-[11px] font-semibold text-gray-700 mb-1">Date of Birth</label>
-            <input
-              type="date"
-              value={dob}
-              onChange={(e) => setDob(e.target.value)}
-              className="w-full p-2.5 border border-gray-300 rounded text-xs text-black bg-gray-50 outline-none focus:border-[#004879]"
-              required
-            />
-          </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700">Password</label>
+              <div className="mt-1">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                />
+              </div>
+            </div>
 
-          {/* U.S Address Format Section */}
-          <div className="border-t border-gray-200 pt-2 mt-2">
-            <label className="block text-[11px] font-bold text-[#004879] mb-2">U.S. Address</label>
-            <div className="space-y-2">
+            <div>
+              <label className="block text-sm font-medium text-gray-700">Confirm Password</label>
+              <div className="mt-1">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center">
+              <input
+                id="show-password"
+                type="checkbox"
+                checked={showPassword}
+                onChange={(e) => setShowPassword(e.target.checked)}
+                className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+              />
+              <label htmlFor="show-password" className="ml-2 block text-sm text-gray-900">
+                Show password
+              </label>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700">Full Name</label>
               <input
                 type="text"
-                placeholder="Street Address (e.g., 123 Main St)"
-                value={streetAddress}
-                onChange={(e) => setStreetAddress(e.target.value)}
-                className="w-full p-2.5 border border-gray-300 rounded text-xs text-black bg-gray-50 outline-none focus:border-[#004879]"
                 required
-              />
-              <div className="grid grid-cols-3 gap-2">
-                <input
-                  type="text"
-                  placeholder="City"
-                  value={city}
-                  onChange={(e) => setCity(e.target.value)}
-                  className="w-full p-2.5 border border-gray-300 rounded text-xs text-black bg-gray-50 outline-none focus:border-[#004879]"
-                  required
-                />
-                <input
-                  type="text"
-                  placeholder="State (e.g., NY)"
-                  maxLength={2}
-                  value={stateVal}
-                  onChange={(e) => setStateVal(e.target.value.toUpperCase())}
-                  className="w-full p-2.5 border border-gray-300 rounded text-xs text-black bg-gray-50 outline-none uppercase focus:border-[#004879]"
-                  required
-                />
-                <input
-                  type="text"
-                  placeholder="ZIP Code"
-                  maxLength={5}
-                  value={zipCode}
-                  onChange={(e) => setZipCode(e.target.value)}
-                  className="w-full p-2.5 border border-gray-300 rounded text-xs text-black bg-gray-50 outline-none focus:border-[#004879]"
-                  required
-                />
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-[11px] font-semibold text-gray-700 mb-1">US Phone Number</label>
-            <div className="flex items-center border border-gray-300 rounded bg-gray-50 overflow-hidden focus-within:border-[#004879]">
-              <div className="flex items-center gap-1.5 px-3 py-2.5 bg-gray-100 border-r border-gray-300 text-xs text-gray-700 select-none">
-                <span>🇺🇸</span>
-                <span className="font-medium">+1</span>
-              </div>
-              <input 
-                type="tel" 
-                placeholder="555-019-2831" 
-                value={phone} 
-                onChange={(e) => setPhone(e.target.value)} 
-                required 
-                className="w-full p-2.5 bg-transparent border-none outline-none text-xs text-black" 
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                className="mt-1 appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm sm:text-sm"
               />
             </div>
-          </div>
 
-          <div>
-            <label className="block text-[11px] font-semibold text-gray-700 mb-1">Social Security Number (SSN)</label>
-            <input
-              type="text"
-              maxLength={11}
-              placeholder="000-00-0000"
-              value={ssn}
-              onChange={(e) => setSsn(e.target.value)}
-              className="w-full p-2.5 border border-gray-300 rounded text-xs text-black bg-gray-50 outline-none focus:border-[#004879]"
-              required
-            />
-          </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700">Date of Birth</label>
+              <input
+                type="text"
+                placeholder="Oct 1, 2004"
+                required
+                value={dob}
+                onChange={(e) => setDob(e.target.value)}
+                className="mt-1 appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm sm:text-sm"
+              />
+            </div>
 
-          <div>
-            <label className="block text-[11px] font-semibold text-gray-700 mb-1">Confirm SSN</label>
-            <input
-              type="text"
-              maxLength={11}
-              placeholder="Re-enter SSN"
-              value={confirmSsn}
-              onChange={(e) => setConfirmSsn(e.target.value)}
-              className={`w-full p-2.5 border rounded text-xs text-black bg-gray-50 outline-none ${confirmSsn && ssn !== confirmSsn ? 'border-red-500' : 'border-gray-300 focus:border-[#004879]'}`}
-              required
-            />
-          </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700">U.S. Address</label>
+              <input
+                type="text"
+                required
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+                className="mt-1 appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm sm:text-sm"
+              />
+            </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-[#004879] hover:bg-[#003355] text-white p-3 rounded font-medium text-sm transition-all shadow mt-3 cursor-pointer"
-          >
-            {loading ? 'Creating Account...' : 'Create Account & Continue'}
-          </button>
+            <div className="grid grid-cols-3 gap-2">
+              <input
+                type="text"
+                placeholder="City"
+                required
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+                className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm sm:text-sm"
+              />
+              <input
+                type="text"
+                placeholder="State"
+                required
+                value={state}
+                onChange={(e) => setState(e.target.value)}
+                className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm sm:text-sm"
+              />
+              <input
+                type="text"
+                placeholder="ZIP"
+                required
+                value={zip}
+                onChange={(e) => setZip(e.target.value)}
+                className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm sm:text-sm"
+              />
+            </div>
 
-          <div className="text-center pt-2">
-            <Link href="/" className="text-xs text-[#004879] hover:underline font-medium">
-              &larr; Back to Sign in
-            </Link>
-          </div>
-        </form>
+            <div>
+              <label className="block text-sm font-medium text-gray-700">US Phone Number</label>
+              <input
+                type="text"
+                required
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                className="mt-1 appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm sm:text-sm"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700">Social Security Number (SSN)</label>
+              <input
+                type="password"
+                required
+                value={ssn}
+                onChange={(e) => setSsn(e.target.value)}
+                className="mt-1 appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm sm:text-sm"
+              />
+            </div>
+
+            <div>
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50"
+              >
+                {loading ? 'Creating account...' : 'Create account'}
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
     </div>
   );
