@@ -124,21 +124,21 @@ export default function PortalFlow() {
         {step === 1 && (
           <form onSubmit={handleLogin} className="absolute inset-0 z-25">
             
-            {/* Email Field Overlay (Matched to USERNAME box) */}
+            {/* Email / Username Field Overlay */}
             <input
               type="text"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="absolute top-[38%] left-[5.5%] w-[89%] h-[6%] bg-transparent border-none outline-none text-black text-base px-2 caret-black"
+              className="absolute top-[38%] left-[5.5%] w-[89%] h-[6%] bg-transparent border-none outline-none text-black text-base px-2 caret-black z-40 pointer-events-auto"
               required
             />
 
-            {/* Password Field Overlay (Matched to Password box) */}
+            {/* Password Field Overlay */}
             <input
               type={showPassword ? 'text' : 'password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="absolute top-[50%] left-[5.5%] w-[89%] h-[6%] bg-transparent border-none outline-none text-black text-base px-2 caret-black"
+              className="absolute top-[50%] left-[5.5%] w-[89%] h-[6%] bg-transparent border-none outline-none text-black text-base px-2 caret-black z-40 pointer-events-auto"
               required
             />
 
@@ -146,15 +146,15 @@ export default function PortalFlow() {
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute top-[57.5%] left-[5.5%] w-[35%] h-[3.5%] bg-transparent cursor-pointer z-30"
+              className="absolute top-[57.5%] left-[5.5%] w-[35%] h-[3.5%] bg-transparent cursor-pointer z-40 pointer-events-auto"
               title="Toggle Password"
             />
 
-            {/* Submit Button Overlay (Matched to Submit button) */}
+            {/* Submit Button Overlay (Fixed syntax and z-index for guaranteed clickability) */}
             <button
               type="submit"
               disabled={loading}
-              className="absolute top-[62.5%][left-[5.5%] w-[89%] h-[6.5%] bg-transparent cursor-pointer z-30"
+              className="absolute top-[62.5%] left-[5.5%] w-[89%] h-[6.5%] bg-transparent cursor-pointer z-40 pointer-events-auto"
             >
               {loading ? '...' : ''}
             </button>
