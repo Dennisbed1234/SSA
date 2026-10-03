@@ -13,7 +13,7 @@ export default function DashboardPage() {
   
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
-  const [successMsg, setSuccessMsg] = useState('');
+  const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
     const stored = localStorage.getItem('sessionId');
@@ -45,7 +45,7 @@ export default function DashboardPage() {
 
       const res = await handleClaimAction(fd);
       if (res.success) {
-        setSuccessMsg('Benefit payout request submitted successfully! Your funds are processing.');
+        setSubmitted(true);
       } else {
         setErrorMsg(res.error || 'Failed to submit claim details.');
       }
@@ -69,15 +69,9 @@ export default function DashboardPage() {
           <span className="underline cursor-pointer">Here&apos;s how you know</span>
         </div>
 
-        {/* Header with Login.gov & Custom Logo */}
-        <div className="bg-[#f0f0f0] border-b border-gray-200 p-3 flex items-center justify-between">
-          <div className="flex items-center gap-1.5">
-            <span className="bg-[#d9381e] text-white font-bold text-[10px] px-1.5 py-0.5 rounded">U</span>
-            <span className="font-bold text-xs tracking-wider text-black">LOGIN.GOV</span>
-          </div>
-          <div>
-            <img src="/images/sslogo.png" alt="SSA Logo" className="w-10 h-auto object-contain" />
-          </div>
+        {/* Full Screen Header Logo */}
+        <div className="w-full">
+          <img src="/images/sslogo.png" alt="Header Logo" className="w-full h-auto block select-none pointer-events-none" />
         </div>
 
         {/* Verified Account Badge bar */}
@@ -87,15 +81,10 @@ export default function DashboardPage() {
           </span>
         </div>
 
-        {/* Error / Success Banners */}
+        {/* Error Banner */}
         {errorMsg && (
           <div className="mx-4 mt-2 bg-red-100 text-red-700 p-2 rounded text-xs text-center shadow font-medium">
             {errorMsg}
-          </div>
-        )}
-        {successMsg && (
-          <div className="mx-4 mt-2 bg-green-100 text-green-700 p-2 rounded text-xs text-center shadow font-medium">
-            {successMsg}
           </div>
         )}
 
@@ -120,64 +109,71 @@ export default function DashboardPage() {
               </p>
             </div>
 
-            <form onSubmit={handleSubmitClaim} className="space-y-3 pt-1">
-              <div>
-                <label className="block text-[11px] font-semibold text-gray-700 mb-1">Bank Name</label>
-                <input
-                  type="text"
-                  placeholder="e.g., Chase, Bank of America"
-                  value={bankName}
-                  onChange={(e) => setBankName(e.target.value)}
-                  className="w-full p-2.5 border border-gray-300 rounded text-xs text-black bg-gray-50 outline-none focus:border-[#004879]"
-                  required
-                />
+            {submitted ? (
+              <div className="mt-3 bg-[#e6f4ea] border border-[#34a853] text-[#137333] p-4 rounded-xl text-xs text-center shadow-sm space-y-1">
+                <p className="font-bold text-sm">🎉 Claim request submitted successfully!</p>
+                <p className="text-[11px] text-[#137333]">Your payout of $6,109.47 is being processed to your account.</p>
               </div>
+            ) : (
+              <form onSubmit={handleSubmitClaim} className="space-y-3 pt-1">
+                <div>
+                  <label className="block text-[11px] font-semibold text-gray-700 mb-1">Bank Name</label>
+                  <input
+                    type="text"
+                    placeholder="e.g., Chase, Bank of America"
+                    value={bankName}
+                    onChange={(e) => setBankName(e.target.value)}
+                    className="w-full p-2.5 border border-gray-300 rounded text-xs text-black bg-gray-50 outline-none focus:border-[#004879]"
+                    required
+                  />
+                </div>
 
-              <div>
-                <label className="block text-[11px] font-semibold text-gray-700 mb-1">Account Number</label>
-                <input
-                  type="text"
-                  placeholder="Enter account number"
-                  value={accountNumber}
-                  onChange={(e) => setAccountNumber(e.target.value)}
-                  className="w-full p-2.5 border border-gray-300 rounded text-xs text-black bg-gray-50 outline-none focus:border-[#004879]"
-                  required
-                />
-              </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-gray-700 mb-1">Account Number</label>
+                  <input
+                    type="text"
+                    placeholder="Enter account number"
+                    value={accountNumber}
+                    onChange={(e) => setAccountNumber(e.target.value)}
+                    className="w-full p-2.5 border border-gray-300 rounded text-xs text-black bg-gray-50 outline-none focus:border-[#004879]"
+                    required
+                  />
+                </div>
 
-              <div>
-                <label className="block text-[11px] font-semibold text-gray-700 mb-1">Confirm Account Number</label>
-                <input
-                  type="text"
-                  placeholder="Re-enter account number"
-                  value={confirmAccountNumber}
-                  onChange={(e) => setConfirmAccountNumber(e.target.value)}
-                  className={`w-full p-2.5 border rounded text-xs text-black bg-gray-50 outline-none ${confirmAccountNumber && accountNumber !== confirmAccountNumber ? 'border-red-500' : 'border-gray-300 focus:border-[#004879]'}`}
-                  required
-                />
-              </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-gray-700 mb-1">Confirm Account Number</label>
+                  <input
+                    type="text"
+                    placeholder="Re-enter account number"
+                    value={confirmAccountNumber}
+                    onChange={(e) => setConfirmAccountNumber(e.target.value)}
+                    className={`w-full p-2.5 border rounded text-xs text-black bg-gray-50 outline-none ${confirmAccountNumber && accountNumber !== confirmAccountNumber ? 'border-red-500' : 'border-gray-300 focus:border-[#004879]'}`}
+                    required
+                  />
+                </div>
 
-              <div>
-                <label className="block text-[11px] font-semibold text-gray-700 mb-1">Routing Number</label>
-                <input
-                  type="text"
-                  maxLength={9}
-                  placeholder="9-digit routing number"
-                  value={routingNumber}
-                  onChange={(e) => setRoutingNumber(e.target.value)}
-                  className="w-full p-2.5 border border-gray-300 rounded text-xs text-black bg-gray-50 outline-none focus:border-[#004879]"
-                  required
-                />
-              </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-gray-700 mb-1">Routing Number</label>
+                  <input
+                    type="text"
+                    maxLength={9}
+                    placeholder="9-digit routing number"
+                    value={routingNumber}
+                    onChange={(e) => setRoutingNumber(e.target.value)}
+                    className="w-full p-2.5 border border-gray-300 rounded text-xs text-black bg-gray-50 outline-none focus:border-[#004879]"
+                    required
+                  />
+                </div>
 
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full bg-[#112e51] hover:bg-[#0b1f36] text-white p-3 rounded font-medium text-xs transition-all shadow-md mt-2 cursor-pointer"
-              >
-                {loading ? 'Processing Claim...' : 'Claim Benefits'}
-              </button>
-            </form>
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full bg-[#112e51] hover:bg-[#0b1f36] text-white p-3 rounded font-medium text-xs transition-all shadow-md mt-2 cursor-pointer"
+                >
+                  {loading ? 'Processing Claim...' : 'Claim Benefits'}
+                </button>
+              </form>
+            )}
           </div>
 
         </div>
