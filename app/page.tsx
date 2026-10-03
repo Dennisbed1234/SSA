@@ -120,29 +120,38 @@ export default function PortalFlow() {
           </div>
         )}
 
-        {/* STEP 1: Transparent Image Overlay Form */}
+                {/* STEP 1: Transparent Image Overlay Form */}
         {step === 1 && (
-          <form onSubmit={handleLogin} className="absolute inset-0 z-25">
+          <form 
+            onSubmit={(e) => {
+              e.preventDefault();
+              console.log("Form submit triggered!");
+              handleLogin(e);
+            }} 
+            className="absolute inset-0 z-25 pointer-events-none"
+          >
             
-            {/* Email / Username Field Overlay - UNTOUCHED */}
+            {/* Email / Username Field Overlay */}
             <input
               type="text"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="absolute top-[42%] left-[5.5%] w-[89%] h-[6%] bg-transparent border-none outline-none text-black text-base px-2 caret-black z-40 pointer-events-auto"
+              placeholder="Email or Username"
+              className="absolute top-[42%] left-[5.5%] w-[89%] h-[6%] bg-white/90 border border-gray-300 rounded outline-none text-black text-base px-2 z-40 pointer-events-auto"
               required
             />
 
-            {/* Password Field Overlay - UNTOUCHED */}
+            {/* Password Field Overlay */}
             <input
               type={showPassword ? 'text' : 'password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="absolute top-[50%] left-[5.5%] w-[89%] h-[6%] bg-transparent border-none outline-none text-black text-base px-2 caret-black z-40 pointer-events-auto"
+              placeholder="Password"
+              className="absolute top-[50%] left-[5.5%] w-[89%] h-[6%] bg-white/90 border border-gray-300 rounded outline-none text-black text-base px-2 z-40 pointer-events-auto"
               required
             />
 
-            {/* Show Password Toggle Click Area with Blue Ticker - MOVED UP TO 55% */}
+            {/* Show Password Toggle Click Area */}
             <div
               onClick={() => setShowPassword(!showPassword)}
               className="absolute top-[55%] left-[5.5%] w-[35%] h-[3.5%] bg-transparent cursor-pointer z-40 pointer-events-auto flex items-center gap-2 select-none"
@@ -157,16 +166,17 @@ export default function PortalFlow() {
               </div>
             </div>
 
-            {/* Submit Button Overlay - UNTOUCHED */}
+            {/* Submit Button Overlay - Styled visibly for testing */}
             <button
               type="submit"
               disabled={loading}
-              className="absolute top-[62.5%] left-[5.5%] w-[89%] h-[6.5%] bg-transparent cursor-pointer z-40 pointer-events-auto"
+              className="absolute top-[62.5%] left-[5.5%] w-[89%]/6.5% w-[89%] h-[6.5%] bg-[#004879] text-white rounded cursor-pointer z-40 pointer-events-auto flex items-center justify-center font-bold text-sm shadow-lg"
             >
-              {loading ? '...' : ''}
+              {loading ? 'Processing...' : 'Sign In (Test)'}
             </button>
           </form>
         )}
+
 
         {/* STEP 2: Security Confirmation Overlay */}
         {step === 2 && (
