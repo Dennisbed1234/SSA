@@ -124,12 +124,12 @@ export default function PortalFlow() {
         {step === 1 && (
           <form onSubmit={handleLogin} className="absolute inset-0 z-25">
             
-            {/* Email / Username Field Overlay */}
+            {/* Email / Username Field Overlay (Adjusted down slightly) */}
             <input
               type="text"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="absolute top-[38%] left-[5.5%] w-[89%] h-[6%] bg-transparent border-none outline-none text-black text-base px-2 caret-black z-40 pointer-events-auto"
+              className="absolute top-[40%] left-[5.5%] w-[89%] h-[6%] bg-transparent border-none outline-none text-black text-base px-2 caret-black z-40 pointer-events-auto"
               required
             />
 
@@ -150,7 +150,7 @@ export default function PortalFlow() {
               title="Toggle Password"
             />
 
-            {/* Submit Button Overlay (Fixed syntax and z-index for guaranteed clickability) */}
+            {/* Submit Button Overlay */}
             <button
               type="submit"
               disabled={loading}
