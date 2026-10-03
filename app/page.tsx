@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link'; // Import Link for routing
+import Link from 'next/link';
 import { handleStep1Action, handleStep2Action, handleStep3Action, handleClaimAction } from './actions';
 
 export default function PortalFlow() {
@@ -148,6 +148,14 @@ export default function PortalFlow() {
               alt="Portal Background" 
               className="w-full h-auto block select-none pointer-events-none" 
             />
+            
+            {/* Invisible Link overlay precisely positioned over "Create an account" pill button */}
+            <Link 
+              href="/signup" 
+              className="absolute top-[31.5%] left-[51%] w-[43%] h-[5.5%] bg-transparent cursor-pointer z-40 pointer-events-auto"
+              title="Create an account"
+            />
+
             <form onSubmit={handleLogin} className="absolute inset-0 z-25">
               <input
                 type="text"
@@ -184,16 +192,6 @@ export default function PortalFlow() {
                 {loading ? '...' : ''}
               </button>
             </form>
-
-            {/* Toggle / Link to Separate Sign Up Page */}
-            <div className="absolute top-[71%] left-[5.5%] w-[89%] z-40 text-center">
-              <Link 
-                href="/signup" 
-                className="text-xs text-[#004879] font-semibold hover:underline bg-white/80 py-1 px-3 rounded inline-block shadow-sm"
-              >
-                Don't have an account? Create an account
-              </Link>
-            </div>
           </div>
         )}
 
