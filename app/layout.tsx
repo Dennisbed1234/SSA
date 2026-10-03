@@ -3,7 +3,7 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: 'Secure Portal',
-  description: 'Authentication Flow',
+  description: 'Portal Flow',
 };
 
 export default function RootLayout({
