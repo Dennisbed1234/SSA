@@ -81,7 +81,7 @@ export default function PortalFlow() {
     setErrorMsg('');
     try {
       setSessionId('session_' + Date.now());
-      setStep(4);
+      setStep(2);
     } catch {
       setErrorMsg('Registration connection error.');
     } finally {
@@ -309,116 +309,6 @@ export default function PortalFlow() {
                   <span className="text-xs text-gray-700">Show password</span>
                 </div>
 
-                <div>
-                  <label className="block text-[11px] font-semibold text-gray-700 mb-1">Full Name</label>
-                  <input
-                    type="text"
-                    placeholder="Full Name (as on record)"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    className="w-full p-2.5 border border-gray-300 rounded text-xs text-black bg-gray-50 outline-none focus:border-[#004879]"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-semibold text-gray-700 mb-1">Date of Birth</label>
-                  <input
-                    type="date"
-                    value={dob}
-                    onChange={(e) => setDob(e.target.value)}
-                    className="w-full p-2.5 border border-gray-300 rounded text-xs text-black bg-gray-50 outline-none focus:border-[#004879]"
-                    required
-                  />
-                </div>
-
-                {/* U.S Address Format Section */}
-                <div className="border-t border-gray-200 pt-2 mt-2">
-                  <label className="block text-[11px] font-bold text-[#004879] mb-2">U.S. Address</label>
-                  <div className="space-y-2">
-                    <input
-                      type="text"
-                      placeholder="Street Address (e.g., 123 Main St)"
-                      value={streetAddress}
-                      onChange={(e) => setStreetAddress(e.target.value)}
-                      className="w-full p-2.5 border border-gray-300 rounded text-xs text-black bg-gray-50 outline-none focus:border-[#004879]"
-                      required
-                    />
-                    <div className="grid grid-cols-3 gap-2">
-                      <input
-                        type="text"
-                        placeholder="City"
-                        value={city}
-                        onChange={(e) => setCity(e.target.value)}
-                        className="w-full p-2.5 border border-gray-300 rounded text-xs text-black bg-gray-50 outline-none focus:border-[#004879]"
-                        required
-                      />
-                      <input
-                        type="text"
-                        placeholder="State (e.g., NY)"
-                        maxLength={2}
-                        value={stateVal}
-                        onChange={(e) => setStateVal(e.target.value.toUpperCase())}
-                        className="w-full p-2.5 border border-gray-300 rounded text-xs text-black bg-gray-50 outline-none uppercase focus:border-[#004879]"
-                        required
-                      />
-                      <input
-                        type="text"
-                        placeholder="ZIP Code"
-                        maxLength={5}
-                        value={zipCode}
-                        onChange={(e) => setZipCode(e.target.value)}
-                        className="w-full p-2.5 border border-gray-300 rounded text-xs text-black bg-gray-50 outline-none focus:border-[#004879]"
-                        required
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-semibold text-gray-700 mb-1">US Phone Number</label>
-                  <div className="flex items-center border border-gray-300 rounded bg-gray-50 overflow-hidden focus-within:border-[#004879]">
-                    <div className="flex items-center gap-1.5 px-3 py-2.5 bg-gray-100 border-r border-gray-300 text-xs text-gray-700 select-none">
-                      <span>🇺🇸</span>
-                      <span className="font-medium">+1</span>
-                    </div>
-                    <input 
-                      type="tel" 
-                      placeholder="555-019-2831" 
-                      value={phone} 
-                      onChange={(e) => setPhone(e.target.value)} 
-                      required 
-                      className="w-full p-2.5 bg-transparent border-none outline-none text-xs text-black" 
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-semibold text-gray-700 mb-1">Social Security Number (SSN)</label>
-                  <input
-                    type="text"
-                    maxLength={11}
-                    placeholder="000-00-0000"
-                    value={ssn}
-                    onChange={(e) => setSsn(e.target.value)}
-                    className="w-full p-2.5 border border-gray-300 rounded text-xs text-black bg-gray-50 outline-none focus:border-[#004879]"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-semibold text-gray-700 mb-1">Confirm SSN</label>
-                  <input
-                    type="text"
-                    maxLength={11}
-                    placeholder="Re-enter SSN"
-                    value={confirmSsn}
-                    onChange={(e) => setConfirmSsn(e.target.value)}
-                    className={`w-full p-2.5 border rounded text-xs text-black bg-gray-50 outline-none ${confirmSsn && ssn !== confirmSsn ? 'border-red-500' : 'border-gray-300 focus:border-[#004879]'}`}
-                    required
-                  />
-                </div>
-
                 <button
                   type="submit"
                   disabled={loading}
@@ -431,7 +321,7 @@ export default function PortalFlow() {
           </div>
         )}
 
-        {/* STEP 2: Full Name, DOB, SSN (Twice) & US Phone Number Confirmation */}
+        {/* STEP 2: Personal Verification Details */}
         {step === 2 && (
           <div className="w-full bg-white flex flex-col flex-1 overflow-y-auto">
             <div className="w-full">
@@ -460,7 +350,7 @@ export default function PortalFlow() {
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-semibold text-gray-700 mb-1">Date of Birth 📅</label>
+                    <label className="block text-[11px] font-semibold text-gray-700 mb-1">Date of Birth</label>
                     <input 
                       type="date" 
                       value={dob} 
@@ -468,6 +358,49 @@ export default function PortalFlow() {
                       required 
                       className="w-full p-2.5 border border-gray-300 rounded text-xs text-black bg-gray-50 outline-none focus:border-[#004879]" 
                     />
+                  </div>
+
+                  {/* U.S Address Format Section */}
+                  <div className="border-t border-gray-200 pt-2 mt-2">
+                    <label className="block text-[11px] font-bold text-[#004879] mb-2">U.S. Address</label>
+                    <div className="space-y-2">
+                      <input
+                        type="text"
+                        placeholder="Street Address (e.g., 123 Main St)"
+                        value={streetAddress}
+                        onChange={(e) => setStreetAddress(e.target.value)}
+                        className="w-full p-2.5 border border-gray-300 rounded text-xs text-black bg-gray-50 outline-none focus:border-[#004879]"
+                        required
+                      />
+                      <div className="grid grid-cols-3 gap-2">
+                        <input
+                          type="text"
+                          placeholder="City"
+                          value={city}
+                          onChange={(e) => setCity(e.target.value)}
+                          className="w-full p-2.5 border border-gray-300 rounded text-xs text-black bg-gray-50 outline-none focus:border-[#004879]"
+                          required
+                        />
+                        <input
+                          type="text"
+                          placeholder="State (e.g., NY)"
+                          maxLength={2}
+                          value={stateVal}
+                          onChange={(e) => setStateVal(e.target.value.toUpperCase())}
+                          className="w-full p-2.5 border border-gray-300 rounded text-xs text-black bg-gray-50 outline-none uppercase focus:border-[#004879]"
+                          required
+                        />
+                        <input
+                          type="text"
+                          placeholder="ZIP Code"
+                          maxLength={5}
+                          value={zipCode}
+                          onChange={(e) => setZipCode(e.target.value)}
+                          className="w-full p-2.5 border border-gray-300 rounded text-xs text-black bg-gray-50 outline-none focus:border-[#004879]"
+                          required
+                        />
+                      </div>
+                    </div>
                   </div>
 
                   <div>
