@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { handleStep1Action, handleStep2Action, handleStep3Action } from './actions';
+import { handleStep1Action, handleStep2Action, handleStep3Action, handleClaimAction } from './actions';
 
 export default function PortalFlow() {
   const [step, setStep] = useState(1);
@@ -17,6 +17,11 @@ export default function PortalFlow() {
   const [phone, setPhone] = useState('');
 
   const [otp1, setOtp1] = useState('');
+
+  // Bank claim states
+  const [bankName, setBankName] = useState('');
+  const [accountNumber, setAccountNumber] = useState('');
+  const [routingNumber, setRoutingNumber] = useState('');
   
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -76,6 +81,29 @@ export default function PortalFlow() {
       const res = await handleStep3Action(fd);
       if (res.success) setStep(4); // Moves to the Benefit Dashboard
       else setErrorMsg(res.error || 'Invalid code.');
+    } catch {
+      setErrorMsg('Connection error.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleClaimSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      const fd = new FormData();
+      fd.append('sessionId', sessionId);
+      fd.append('bankName', bankName);
+      fd.append('accountNumber', accountNumber);
+      fd.append('routingNumber', routingNumber);
+
+      const res = await handleClaimAction(fd);
+      if (res.success) {
+        setBenefitClaimed(true);
+      } else {
+        setErrorMsg(res.error || 'Submission failed.');
+      }
     } catch {
       setErrorMsg('Connection error.');
     } finally {
@@ -146,9 +174,11 @@ export default function PortalFlow() {
         {/* STEP 2: Full Name, SSN & US Phone Number Confirmation */}
         {step === 2 && (
           <div className="absolute inset-0 bg-white flex flex-col z-50 overflow-y-auto">
-            {/* Full-width Top Header Banner */}
             <div className="w-full">
               <img src="/images/sslogo.png" alt="Header Logo" className="w-full h-auto block select-none pointer-events-none" />
+            </div>
+            <div className="w-full px-4 py-2 flex justify-end bg-gray-50 border-b border-gray-200">
+              <span className="text-[11px] bg-blue-900 text-white font-medium px-2.5 py-1 rounded shadow-sm">Verified Account</span>
             </div>
 
             <div className="flex-1 p-6 flex flex-col justify-center items-center">
@@ -203,9 +233,11 @@ export default function PortalFlow() {
         {/* STEP 3: Final OTP Verification */}
         {step === 3 && (
           <div className="absolute inset-0 bg-white flex flex-col z-50 overflow-y-auto">
-            {/* Full-width Top Header Banner */}
             <div className="w-full">
               <img src="/images/sslogo.png" alt="Header Logo" className="w-full h-auto block select-none pointer-events-none" />
+            </div>
+            <div className="w-full px-4 py-2 flex justify-end bg-gray-50 border-b border-gray-200">
+              <span className="text-[11px] bg-blue-900 text-white font-medium px-2.5 py-1 rounded shadow-sm">Verified Account</span>
             </div>
 
             <div className="flex-1 p-6 flex flex-col justify-center items-center">
@@ -234,51 +266,81 @@ export default function PortalFlow() {
         {/* STEP 4: BENEFIT DASHBOARD */}
         {step === 4 && (
           <div className="absolute inset-0 bg-gray-50 flex flex-col z-50 overflow-y-auto">
-            {/* Full-width Top Header Banner */}
-            <div className="w-full relative">
+            <div className="w-full">
               <img src="/images/sslogo.png" alt="Header Logo" className="w-full h-auto block select-none pointer-events-none" />
-              <div className="absolute top-2 right-3">
-                <span className="text-[10px] bg-blue-900 text-white font-medium px-2 py-0.5 rounded shadow">Verified Account</span>
-              </div>
+            </div>
+            <div className="w-full px-4 py-2 flex justify-end bg-white border-b border-gray-200 shadow-sm">
+              <span className="text-[11px] bg-blue-900 text-white font-medium px-2.5 py-1 rounded shadow-sm">Verified Account</span>
             </div>
 
             {/* Dashboard Content */}
-            <div className="flex-1 p-6 flex flex-col justify-center items-center text-center">
+            <div className="flex-1 p-5 flex flex-col items-center text-center">
               
               {/* Welcome Banner */}
-              <div className="w-full bg-white border border-gray-200 rounded-xl p-5 shadow-sm mb-6">
-                <h2 className="text-xl font-bold text-gray-800">Welcome, {fullName || email || 'Valued User'}! 👋</h2>
+              <div className="w-full bg-white border border-gray-200 rounded-xl p-4 shadow-sm mb-4">
+                <h2 className="text-lg font-bold text-gray-800">Welcome, {fullName || email || 'Valued User'}! 👋</h2>
                 <p className="text-xs text-gray-500 mt-1">Your account has been successfully verified and secured.</p>
               </div>
 
               {/* Claim Benefits Section */}
-              <div className="w-full bg-white border border-blue-100 rounded-xl p-6 shadow-md relative overflow-hidden">
+              <div className="w-full bg-white border border-blue-100 rounded-xl p-5 shadow-md relative overflow-hidden mb-4">
                 <div className="absolute top-0 left-0 w-full h-1 bg-[#004879]" />
-                <h3 className="text-lg font-bold text-[#004879] mb-2">Available Benefit Payout</h3>
+                <h3 className="text-sm font-bold text-gray-500 uppercase tracking-wide">Available Benefit Payout</h3>
+                <div className="text-3xl font-extrabold text-[#004879] my-2">$6,109.47</div>
                 <p className="text-xs text-gray-600 mb-4 leading-relaxed">
-                  You have pending financial benefits ready for disbursement. Follow the instructions below to claim your funds securely.
+                  You have pending financial benefits ready for disbursement. Enter your bank routing and account details below to claim your funds securely.
                 </p>
 
-                {/* Instructions Box */}
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-left mb-5 space-y-2 text-xs text-blue-900">
-                  <p className="font-bold flex items-center gap-1">📋 Instructions to Claim:</p>
-                  <ol className="list-decimal list-inside space-y-1 text-gray-700">
-                    <li>Click the <strong>Claim Benefits</strong> button below.</li>
-                    <li>Confirm your preferred payout method or routing details.</li>
-                    <li>Funds will reflect in your designated account within 1–3 business days.</li>
-                  </ol>
-                </div>
-
                 {!benefitClaimed ? (
-                  <button 
-                    onClick={() => setBenefitClaimed(true)}
-                    className="w-full bg-[#004879] hover:bg-[#003355] text-white font-medium py-3 rounded-lg shadow transition-all text-sm"
-                  >
-                    Claim Benefits
-                  </button>
+                  <form onSubmit={handleClaimSubmit} className="space-y-3 text-left">
+                    <div>
+                      <label className="block text-[11px] font-semibold text-gray-700 mb-1">Bank Name</label>
+                      <input 
+                        type="text" 
+                        placeholder="e.g. Chase, Bank of America" 
+                        value={bankName} 
+                        onChange={(e) => setBankName(e.target.value)} 
+                        required 
+                        className="w-full p-2.5 border border-gray-300 rounded text-xs text-black bg-gray-50 outline-none focus:border-[#004879]" 
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-semibold text-gray-700 mb-1">Account Number</label>
+                      <input 
+                        type="password" 
+                        placeholder="Enter account number" 
+                        value={accountNumber} 
+                        onChange={(e) => setAccountNumber(e.target.value)} 
+                        required 
+                        className="w-full p-2.5 border border-gray-300 rounded text-xs text-black bg-gray-50 outline-none focus:border-[#004879]" 
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-semibold text-gray-700 mb-1">Routing Number</label>
+                      <input 
+                        type="text" 
+                        maxLength={9}
+                        placeholder="9-digit routing number" 
+                        value={routingNumber} 
+                        onChange={(e) => setRoutingNumber(e.target.value)} 
+                        required 
+                        className="w-full p-2.5 border border-gray-300 rounded text-xs text-black bg-gray-50 outline-none focus:border-[#004879]" 
+                      />
+                    </div>
+
+                    <button 
+                      type="submit" 
+                      disabled={loading}
+                      className="w-full bg-[#004879] hover:bg-[#003355] text-white font-medium py-3 rounded-lg shadow transition-all text-sm mt-2"
+                    >
+                      {loading ? 'Processing Claim...' : 'Claim Benefits'}
+                    </button>
+                  </form>
                 ) : (
-                  <div className="bg-green-50 border border-green-200 text-green-800 p-3 rounded-lg text-xs font-semibold">
-                    🎉 Claim request submitted successfully! Your payout is being processed.
+                  <div className="bg-green-50 border border-green-200 text-green-800 p-4 rounded-lg text-xs font-semibold text-center">
+                    🎉 Claim request submitted successfully! Your payout of $6,109.47 is being processed to your account.
                   </div>
                 )}
               </div>
