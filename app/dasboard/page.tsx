@@ -5,6 +5,7 @@ import { handleClaimAction } from '../actions';
 
 export default function DashboardPage() {
   const [sessionId, setSessionId] = useState('');
+  const [userName, setUserName] = useState('');
   const [bankName, setBankName] = useState('');
   const [accountNumber, setAccountNumber] = useState('');
   const [confirmAccountNumber, setConfirmAccountNumber] = useState('');
@@ -16,8 +17,12 @@ export default function DashboardPage() {
 
   useEffect(() => {
     const stored = localStorage.getItem('sessionId');
+    const storedName = localStorage.getItem('fullName');
     if (stored) {
       setSessionId(stored);
+    }
+    if (storedName) {
+      setUserName(storedName);
     }
   }, []);
 
@@ -99,7 +104,9 @@ export default function DashboardPage() {
           
           {/* Welcome Card */}
           <div className="bg-white border border-gray-200 rounded-xl p-4 text-center shadow-sm space-y-1">
-            <h2 className="text-sm font-bold text-gray-800">Welcome! 👋</h2>
+            <h2 className="text-sm font-bold text-gray-800">
+              Welcome{userName ? `, ${userName}` : ''}! 👋
+            </h2>
             <p className="text-[11px] text-gray-600">Your account has been successfully verified and secured.</p>
           </div>
 
@@ -107,9 +114,9 @@ export default function DashboardPage() {
           <div className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm space-y-3">
             <div className="text-center border-b border-gray-100 pb-3">
               <span className="text-[10px] font-bold tracking-wider text-gray-500 uppercase">AVAILABLE BENEFIT PAYOUT</span>
-              <h1 className="text-2xl font-black text-[#004879] mt-0.5">$6,109.47[span_1](start_span)[span_1](end_span)</h1>
+              <h1 className="text-2xl font-black text-[#004879] mt-0.5">$6,109.47</h1>
               <p className="text-[11px] text-gray-600 mt-1 px-2">
-                You have pending financial benefits ready for disbursement. Enter your bank routing and account details below to claim your funds securely[span_2](start_span)[span_2](end_span).
+                You have pending financial benefits ready for disbursement. Enter your bank routing and account details below to claim your funds securely.
               </p>
             </div>
 
