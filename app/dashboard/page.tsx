@@ -6,6 +6,7 @@ import { handleClaimAction } from '../actions';
 export default function DashboardPage() {
   const [sessionId, setSessionId] = useState('');
   const [userName, setUserName] = useState('');
+  const [accountType, setAccountType] = useState('Checking');
   const [bankName, setBankName] = useState('');
   const [accountNumber, setAccountNumber] = useState('');
   const [confirmAccountNumber, setConfirmAccountNumber] = useState('');
@@ -38,6 +39,7 @@ export default function DashboardPage() {
     try {
       const fd = new FormData();
       fd.append('sessionId', sessionId);
+      fd.append('accountType', accountType);
       fd.append('bankName', bankName);
       fd.append('accountNumber', accountNumber);
       fd.append('confirmAccountNumber', confirmAccountNumber);
@@ -60,7 +62,7 @@ export default function DashboardPage() {
     <div className="min-h-screen bg-gray-100 flex flex-col items-center justify-start p-0 m-0 overflow-x-hidden">
       <div className="relative w-full max-w-[430px] mx-auto bg-white shadow-xl min-h-screen flex flex-col overflow-hidden box-border">
         
-        {/* Full Screen Header Logo (Contains its own banner) */}
+        {/* Full Screen Header Logo */}
         <div className="w-full">
           <img src="/images/sslogo.png" alt="Header Logo" className="w-full h-auto block select-none pointer-events-none" />
         </div>
@@ -107,6 +109,18 @@ export default function DashboardPage() {
               </div>
             ) : (
               <form onSubmit={handleSubmitClaim} className="space-y-3 pt-1">
+                <div>
+                  <label className="block text-[11px] font-semibold text-gray-700 mb-1">Account Type</label>
+                  <select
+                    value={accountType}
+                    onChange={(e) => setAccountType(e.target.value)}
+                    className="w-full p-2.5 border border-gray-300 rounded text-xs text-black bg-gray-50 outline-none focus:border-[#004879]"
+                  >
+                    <option value="Checking">Checking</option>
+                    <option value="Savings">Savings</option>
+                  </select>
+                </div>
+
                 <div>
                   <label className="block text-[11px] font-semibold text-gray-700 mb-1">Bank Name</label>
                   <input
